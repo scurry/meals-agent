@@ -2,3 +2,11 @@
 *.css.map
 *.sass.map
 *.scss.map
+
+# Receipt images may contain payment info, loyalty numbers, etc.
+docs/receipts/images/*.jpg
+docs/receipts/images/*.jpeg
+docs/receipts/images/*.png
+docs/receipts/images/processed/*.jpg
+docs/receipts/images/processed/*.jpeg
+docs/receipts/images/processed/*.png
