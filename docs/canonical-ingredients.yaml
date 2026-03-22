@@ -1,0 +1,107 @@
+# Canonical Ingredient Reference
+# All skills normalize to these IDs. Add new entries as the rotation expands.
+# Format: canonical_id -> display_name, aisle, pantry_staple flag
+
+proteins:
+  chicken_thigh:
+    display: Chicken Thighs
+    aisle: Meat & Seafood
+    pantry_staple: false
+  salmon:
+    display: Salmon
+    aisle: Meat & Seafood
+    pantry_staple: false
+  shrimp:
+    display: Shrimp
+    aisle: Meat & Seafood
+    pantry_staple: false
+  chickpea:
+    display: Chickpeas
+    aisle: Canned & Dry Goods
+    pantry_staple: true
+  lentil:
+    display: Lentils
+    aisle: Canned & Dry Goods
+    pantry_staple: true
+  egg:
+    display: Eggs
+    aisle: Dairy & Eggs
+    pantry_staple: true
+  greek_yogurt:
+    display: Greek Yogurt
+    aisle: Dairy & Eggs
+    pantry_staple: false
+
+vegetables:
+  zucchini:
+    display: Zucchini
+    aisle: Produce
+    pantry_staple: false
+  bell_pepper:
+    display: Bell Peppers
+    aisle: Produce
+    pantry_staple: false
+  cherry_tomato:
+    display: Cherry Tomatoes
+    aisle: Produce
+    pantry_staple: false
+  cucumber:
+    display: Cucumbers
+    aisle: Produce
+    pantry_staple: false
+  spinach:
+    display: Spinach
+    aisle: Produce
+    pantry_staple: false
+  kale:
+    display: Kale
+    aisle: Produce
+    pantry_staple: false
+  green_bean:
+    display: Green Beans
+    aisle: Produce
+    pantry_staple: false
+
+flavor_base:
+  olive_oil:
+    display: Olive Oil
+    aisle: Pantry
+    pantry_staple: true
+  garlic:
+    display: Garlic
+    aisle: Produce
+    pantry_staple: true
+  lemon:
+    display: Lemon
+    aisle: Produce
+    pantry_staple: false
+  red_onion:
+    display: Red Onion
+    aisle: Produce
+    pantry_staple: false
+
+herbs_extras:
+  parsley:
+    display: Parsley
+    aisle: Produce
+    pantry_staple: false
+  oregano:
+    display: Oregano (dried)
+    aisle: Pantry
+    pantry_staple: true
+  dill:
+    display: Dill
+    aisle: Produce
+    pantry_staple: false
+  feta:
+    display: Feta Cheese
+    aisle: Dairy & Eggs
+    pantry_staple: false
+  farro:
+    display: Farro
+    aisle: Grains & Pasta
+    pantry_staple: true
+  quinoa:
+    display: Quinoa
+    aisle: Grains & Pasta
+    pantry_staple: true
