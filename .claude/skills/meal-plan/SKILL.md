@@ -60,9 +60,10 @@ Read `docs/flyers/*.md` files. Use the filename date to determine recency.
 For each current flyer, parse:
 - The "Core Ingredients On Sale This Week" section to get canonical IDs and prices
 - The full sale items table for price reference
+- The "Likely Loss Leaders" section to get canonical IDs flagged as loss leaders (these get a higher scoring bonus than regular on-sale items)
 
 ### 2c. Recent Plans
-Read the most recent `docs/plans/*.md` file (by filename date — use the single most recent file regardless of age).
+Read the most recent `docs/meal-plans/*.md` file (by filename date — use the single most recent file regardless of age).
 
 Extract the list of meal names from the "Selected Meals" section. These meals get a repetition penalty.
 
@@ -78,6 +79,13 @@ Read `docs/canonical-ingredients.yaml` for:
 **If the file does not exist:** Stop and tell the user:
 "docs/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-plan."
 
+### 2e. Price History
+Read `docs/receipts/price-history.yaml` if it exists.
+
+For each canonical ingredient, compute the average price from all ledger entries. Use these averages to estimate recipe costs when no cost data exists in the recipe's Ratings section.
+
+If the file doesn't exist, skip — cost estimates will only use recipe Ratings data (if any).
+
 ## Step 3: Score Recipes
 
 Apply the scoring formula to each recipe. Use these **explicit weights**:
@@ -88,11 +96,12 @@ Apply the scoring formula to each recipe. Use these **explicit weights**:
 |--------|------------|--------|
 | **Family rating** | Use `rating` field value (1-5 scale). If blank/unrated, use **3.5** (3.0 base + 0.5 new-recipe bonus to encourage trying new recipes during Phase 1 discovery). | Direct value |
 | **On-sale bonus** | +1.0 for each canonical ingredient that appears in a current flyer's "Core Ingredients On Sale" section. If the same ingredient is on sale at both stores, count the bonus once (use the cheaper price for the shopping list). | +1.0 per on-sale ingredient |
+| **Loss leader bonus** | +2.0 for each canonical ingredient that appears in a current flyer's "Likely Loss Leaders" section. If an ingredient is both on-sale and a loss leader, use +2.0 (not both bonuses stacked). | +2.0 per loss-leader ingredient (replaces on-sale bonus for that ingredient) |
 | **Prep burden** | If `total_time` > 45 min (or if total_time is blank, estimate from instructions length), flag as high-effort. | Tracked, applied later |
 | **Cost estimate** | If the recipe has an estimated cost in Ratings > $15 for 4 servings, apply penalty. If no cost data, skip this factor. | -0.5 if expensive |
 | **Repetition** | If this recipe appeared in last week's plan, apply flat penalty. | -2.0 |
 
-**Individual score** = family_rating + (on_sale_bonus * count_of_on_sale_ingredients) - cost_penalty - repetition_penalty
+**Individual score** = family_rating + (on_sale_bonus * count_of_on_sale_only_ingredients) + (loss_leader_bonus * count_of_loss_leader_ingredients) - cost_penalty - repetition_penalty
 
 ### Combination Scoring (computed second)
 
@@ -125,6 +134,7 @@ Proposed meal plan — Week of YYYY-MM-DD
   Meals (N):
   1. [Recipe Name]  [score: X.X]  [⏱ XX min]  [⚠ non-mediterranean if flagged]
      On-sale ingredients: [canonical_id — $X.XX @ Store, ...]  or  none
+     Loss leader ingredients: [canonical_id — $X.XX @ Store, ...]  or  none
   2. [Recipe Name]  ...
   3. ...
 
@@ -145,9 +155,9 @@ Confirm this plan? (yes / swap [#] for [recipe name] / change to [N] meals / can
 
 ## Step 5: Write Meal Plan File
 
-Ensure directories exist: run `mkdir -p docs/plans docs/shopping-lists` via Bash before writing.
+Ensure directories exist: run `mkdir -p docs/meal-plans docs/shopping-lists` via Bash before writing.
 
-Write to `docs/plans/YYYY-MM-DD-plan.md` (using today's date):
+Write to `docs/meal-plans/YYYY-MM-DD-plan.md` (using today's date):
 
 ```markdown
 ---
@@ -274,7 +284,7 @@ Output a summary:
 ```
 Meal plan generated!
 
-  Plan: docs/plans/YYYY-MM-DD-plan.md
+  Plan: docs/meal-plans/YYYY-MM-DD-plan.md
   Shopping list: docs/shopping-lists/YYYY-MM-DD-list.md
 
   This week's meals:

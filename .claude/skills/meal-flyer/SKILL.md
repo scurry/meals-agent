@@ -89,7 +89,49 @@ Identify which ingredients from the core Mediterranean set (~24 items in canonic
 
 If no core ingredients are on sale, note: "No core Mediterranean ingredients on sale this week."
 
-## Step 8: Check for Collisions
+## Step 8: Detect Likely Loss Leaders
+
+Identify items priced aggressively low — likely below store cost to drive foot traffic.
+
+### Method 1 — Savings Heuristic (always available)
+
+For each sale item with a "Save $X" value in the Deal Type column:
+1. Compute regular price: `regular_price = sale_price + save_amount`
+2. Compute savings percentage: `savings_pct = save_amount / regular_price`
+3. If `savings_pct >= 0.35` (35% or more off regular price), flag as a likely loss leader
+
+### Method 2 — Price History Comparison (when data exists)
+
+Read `docs/receipts/price-history.yaml` if it exists.
+
+For each sale item that has a canonical ID (not `?`):
+1. Look up the canonical ID in the price history
+2. Compute the average price from all ledger entries for that item
+3. If the sale price is >30% below the average, flag as a likely loss leader
+
+If the price history file doesn't exist, skip Method 2 silently.
+
+### Output
+
+If any items are flagged, add a new section to the flyer markdown between "Core Ingredients On Sale This Week" and "Items Needing Review":
+
+````markdown
+## Likely Loss Leaders
+
+| Item | Sale Price | Regular/Avg Price | Savings | Method |
+|------|-----------|-------------------|---------|--------|
+| [Item] | $X.XX/unit | $Y.YY (regular) | NN% | heuristic |
+| [Item] | $X.XX/unit | $Y.YY (avg from N receipts) | NN% | price-history |
+| [Item] | $X.XX/unit | $Y.YY (regular) / $Z.ZZ (avg) | NN% | both |
+
+Consider building meals around these items — they're priced to get you in the store.
+````
+
+If an item is flagged by both methods, show it once with Method = "both" and show both the regular and average prices.
+
+If no items meet either threshold, omit this section entirely.
+
+## Step 9: Check for Collisions
 
 Generate filename: `docs/flyers/YYYY-MM-DD-<store-slug>.md`
 - Store slug: `market-basket` or `hannafords`
@@ -97,7 +139,7 @@ Generate filename: `docs/flyers/YYYY-MM-DD-<store-slug>.md`
 
 If the file already exists, ask: "A flyer for [store] on [date] already exists. Overwrite, save as [date]-[store]-2.md, or cancel?"
 
-## Step 9: Write the Flyer File
+## Step 10: Write the Flyer File
 
 Ensure the directory exists: run `mkdir -p docs/flyers` via Bash before writing.
 
@@ -126,7 +168,7 @@ source: [weekly-flyer-pdf or pasted-text]
 - [Item description] → marked `?` ([reason or suggestion for canonical mapping])
 ```
 
-## Step 10: Confirm
+## Step 11: Confirm
 
 Output a summary:
 
@@ -142,6 +184,9 @@ Flyer saved: docs/flyers/YYYY-MM-DD-<store-slug>.md
 
   Core Mediterranean ingredients on sale:
   - [list or "none"]
+
+  Loss leaders detected: [N items, or "none"]
+  - [list if any]
 
 Review items marked with ? and decide if they should be added to docs/canonical-ingredients.yaml.
 ```

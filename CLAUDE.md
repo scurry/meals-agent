@@ -17,11 +17,13 @@ Personal meal planning system for a family in Epping/Northwood NH.
 ## Directory Structure
 - docs/recipes/ — one markdown file per recipe (from /meal-add)
 - docs/flyers/ — one markdown file per weekly store flyer (from /meal-flyer)
-- docs/plans/ — weekly meal plans (from /meal-plan)
+- docs/meal-plans/ — weekly meal plans (from /meal-plan)
 - docs/shopping-lists/ — aisle-grouped shopping lists (from /meal-plan)
+- docs/receipts/ — receipt images, price history ledger, and OCR aliases (from /meal-receipt)
 - docs/canonical-ingredients.yaml — authoritative ingredient normalization reference
 
 ## Skills
 - /meal-add — recipe intake and normalization
-- /meal-flyer — store flyer parsing
+- /meal-flyer — store flyer parsing + loss leader detection
 - /meal-plan — weekly meal planning + shopping list generation
+- /meal-receipt — receipt OCR, price tracking, and alias learning
