@@ -1,7 +1,7 @@
 ---
 title: "feat: Meal OS Claude Code Skills"
 type: feat
-status: active
+status: completed
 date: 2026-03-22
 origin: docs/brainstorms/2026-03-22-meal-os-skills-brainstorm.md
 ---
@@ -364,9 +364,9 @@ Create `~/.claude/skills/meal-plan/SKILL.md`
 - [ ] Output files match formats in Appendices C and D
 
 ### Foundation
-- [ ] `CLAUDE.md` exists at repo root with hard constraints
-- [ ] `docs/canonical-ingredients.yaml` exists with ~24 entries (18 core + herbs/extras)
-- [ ] All four output directories exist (`docs/recipes/`, `docs/flyers/`, `docs/plans/`, `docs/shopping-lists/`)
+- [x] `CLAUDE.md` exists at repo root with hard constraints
+- [x] `docs/canonical-ingredients.yaml` exists with ~24 entries (18 core + herbs/extras)
+- [x] All four output directories exist (`docs/recipes/`, `docs/flyers/`, `docs/plans/`, `docs/shopping-lists/`)
 
 ---
 
