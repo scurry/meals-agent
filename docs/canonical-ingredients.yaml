@@ -3,6 +3,10 @@
 # Format: canonical_id -> display_name, aisle, pantry_staple flag
 
 proteins:
+  chicken_breast:
+    display: Chicken Breast
+    aisle: Meat & Seafood
+    pantry_staple: false
   chicken_thigh:
     display: Chicken Thighs
     aisle: Meat & Seafood
