@@ -1,0 +1,147 @@
+---
+name: meal-flyer
+description: Use when processing a grocery store flyer for the Meal OS system. Triggered by "/meal-flyer" or "parse a flyer" or "process flyer".
+---
+
+# /meal-flyer — Store Flyer Parser
+
+Parse a weekly grocery store flyer and extract sale items mapped to canonical ingredient IDs.
+
+**Announce at start:** "Processing store flyer..."
+
+## Step 1: Get Flyer Input
+
+The user provides flyer data in one of two ways:
+
+### Option A: PDF File
+If the user provides a file path ending in `.pdf`:
+- Read the PDF using the Read tool
+- For PDFs over 20 pages, paginate: read pages 1-20, then 21-40, etc.
+- Focus on food items — skip pages that are clearly non-food (cleaning supplies, pharmacy, seasonal items)
+
+### Option B: Pasted Text
+If the user pastes text from a store website or flyer:
+- Use it directly
+
+If no input is provided, ask: "Please provide the store flyer — either paste the text or give me the path to a PDF file."
+
+## Step 2: Identify the Store
+
+Determine which store this flyer is from:
+- Look for store name in the flyer content (Market Basket, Hannaford's, etc.)
+- If not obvious, ask: "Which store is this flyer from? (Market Basket or Hannaford's)"
+
+## Step 3: Determine Date Range
+
+Look for a validity date range in the flyer content (e.g., "Valid 3/22 - 3/28", "Weekly Specials March 22-28").
+- If found, use the **start date** for the filename
+- If not found, use today's date
+- Record the full date range for frontmatter
+
+## Step 4: Load Canonical Ingredients
+
+Read `docs/canonical-ingredients.yaml` from the project root. This is the normalization reference for mapping sale items.
+
+**If the file does not exist:** Stop and tell the user:
+"docs/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-flyer."
+
+## Step 5: Extract Sale Items
+
+For each sale item in the flyer, extract:
+
+| Field | What to capture | Examples |
+|-------|----------------|---------|
+| Item description | As printed in the flyer | "Boneless Skinless Chicken Thighs Family Pack" |
+| Price | The sale price | $2.49, $8.99 |
+| Unit | Price unit | /lb, /each, /pint, /dozen, /bag |
+| Deal type | Type of promotion | Regular Sale, BOGO, Manager's Special, 2 for $5 |
+
+### Price normalization rules:
+- "2 for $5" → price: $2.50, unit: /each, deal type: "2 for $5"
+- "Buy One Get One Free" / "BOGO" → price: [listed price], deal type: "BOGO (effective 50% off)"
+- "Save $2" → note the savings but use the final sale price if shown
+- "$X.XX/lb" → price: $X.XX, unit: /lb
+- If price per unit can't be determined, record as-is with the deal description
+
+### Filtering rules:
+- **Include:** All food and beverage items
+- **Skip entirely:** Non-food items (cleaning supplies, paper goods, pet food, pharmacy, health/beauty). Do not include them in the Sale Items table. Track the count for the confirmation summary only.
+
+## Step 6: Map to Canonical Ingredients
+
+For each food item:
+
+1. **Match against canonical-ingredients.yaml** — find the closest canonical ID:
+   - "Boneless Skinless Chicken Thighs Family Pack" → `chicken_thigh`
+   - "Fresh Atlantic Salmon Fillets" → `salmon`
+   - "Grape Tomatoes Pint" → `cherry_tomato`
+   - "Greek Yogurt Assorted" → `greek_yogurt`
+
+2. **Unmappable food items** — if a food item doesn't match any canonical ingredient:
+   - Mark with `?` in the canonical ID column
+   - These go into an "Items Needing Review" section for the user to decide if they should be added to the canonical list
+
+3. **Non-food items** — already excluded in Step 5; do not include any row for them in the table
+
+## Step 7: Generate Summary
+
+Identify which ingredients from the core Mediterranean set (~24 items in canonical-ingredients.yaml) are on sale this week. List them with price and store name.
+
+If no core ingredients are on sale, note: "No core Mediterranean ingredients on sale this week."
+
+## Step 8: Check for Collisions
+
+Generate filename: `docs/flyers/YYYY-MM-DD-<store-slug>.md`
+- Store slug: `market-basket` or `hannafords`
+- Example: `docs/flyers/2026-03-22-market-basket.md`
+
+If the file already exists, ask: "A flyer for [store] on [date] already exists. Overwrite, save as [date]-[store]-2.md, or cancel?"
+
+## Step 9: Write the Flyer File
+
+Ensure the directory exists: run `mkdir -p docs/flyers` via Bash before writing.
+
+Write to `docs/flyers/YYYY-MM-DD-<store-slug>.md` using this format:
+
+```markdown
+---
+store: [Store Name]
+date_range: [YYYY-MM-DD to YYYY-MM-DD]
+source: [weekly-flyer-pdf or pasted-text]
+---
+
+## Sale Items
+
+| Item | Canonical ID | Price | Unit | Deal Type |
+|------|-------------|-------|------|-----------|
+| [Item description] | [canonical_id or ?] | [$X.XX] | [/unit] | [deal type] |
+
+## Core Ingredients On Sale This Week
+
+- [canonical_id] — $[price]/[unit] ([Store Name])
+- [canonical_id] — $[price]/[unit] ([Store Name])
+
+## Items Needing Review
+
+- [Item description] → marked `?` ([reason or suggestion for canonical mapping])
+```
+
+## Step 10: Confirm
+
+Output a summary:
+
+```
+Flyer saved: docs/flyers/YYYY-MM-DD-<store-slug>.md
+
+  Store: [Store Name]
+  Date range: [date range]
+  Items extracted: [N total]
+  Mapped to canonical: [M items]
+  Marked for review (?): [K items]
+  Skipped (non-food): [J items]
+
+  Core Mediterranean ingredients on sale:
+  - [list or "none"]
+
+Review items marked with ? and decide if they should be added to docs/canonical-ingredients.yaml.
+```
