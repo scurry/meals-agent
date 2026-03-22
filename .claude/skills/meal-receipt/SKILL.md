@@ -5,8 +5,6 @@ description: Use when processing grocery receipt images for the Meal OS system. 
 
 # /meal-receipt — Receipt OCR & Price Tracker
 
-> **Naming note:** Skills in this family use `meal-*` (noun-first) rather than the verb-first convention. This is intentional: the `meal-` prefix groups all Meal OS slash commands together in discovery and matches how users type them.
-
 Process grocery receipt images to build a price history ledger for cost estimates and loss leader detection.
 
 **Announce at start:** "Processing grocery receipts..."
@@ -166,14 +164,7 @@ CHOBANI GREEK YOG: greek_yogurt
 
 ## Step 8: Move Processed Images
 
-After successful processing, move the receipt images to the processed subfolder:
-
-```bash
-mv docs/receipts/images/mb-1.jpg docs/receipts/images/processed/
-mv docs/receipts/images/mb-2.jpg docs/receipts/images/processed/
-```
-
-This prevents re-processing on the next run while preserving originals.
+After successful processing, move all images in the receipt set from `docs/receipts/images/` to `docs/receipts/images/processed/` to prevent re-processing while preserving originals.
 
 ## Step 9: Confirm
 

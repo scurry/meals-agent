@@ -95,10 +95,7 @@ Identify items priced aggressively low — likely below store cost to drive foot
 
 ### Method 1 — Savings Heuristic (always available)
 
-For each sale item with a "Save $X" value in the Deal Type column:
-1. Compute regular price: `regular_price = sale_price + save_amount`
-2. Compute savings percentage: `savings_pct = save_amount / regular_price`
-3. If `savings_pct >= 0.35` (35% or more off regular price), flag as a likely loss leader
+For each sale item with a "Save $X" value: compute `savings_pct = save_amount / (sale_price + save_amount)`. Flag as loss leader if `savings_pct >= 0.35`.
 
 ### Method 2 — Price History Comparison (when data exists)
 
@@ -162,6 +159,15 @@ source: [weekly-flyer-pdf or pasted-text]
 
 - [canonical_id] — $[price]/[unit] ([Store Name])
 - [canonical_id] — $[price]/[unit] ([Store Name])
+
+<!-- Include this section only if Step 8 flagged any loss leaders; omit entirely if none -->
+## Likely Loss Leaders
+
+| Item | Sale Price | Regular/Avg Price | Savings | Method |
+|------|-----------|-------------------|---------|--------|
+| [Item] | $X.XX/unit | $Y.YY (regular) | NN% | heuristic |
+
+Consider building meals around these items — they're priced to get you in the store.
 
 ## Items Needing Review
 
