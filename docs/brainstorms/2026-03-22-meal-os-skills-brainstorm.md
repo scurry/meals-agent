@@ -29,7 +29,7 @@ Three connected skills forming a weekly workflow:
 4. **Shopping list format:** Grouped by store aisle/section (produce, meat, dairy, pantry, etc.) from the start — Claude infers aisle from ingredient type
 5. **Ratings:** Manual edit in each recipe's markdown (a Ratings section with fields for score, would-make-again, cook time, cost, notes). No dedicated rating skill — keeps friction appropriate for Phase 1
 6. **Canonical ingredients:** Each recipe's frontmatter includes normalized ingredient IDs (e.g., `chicken_thigh`, `chickpea`). This is the critical data that enables overlap scoring and price matching, and later migrates into Postgres
-7. **Stores:** Market Basket and Hannaford's in Epping/Northwood NH
+7. **Stores:** Market Basket and Hannaford's
 
 ## Skill Details
 

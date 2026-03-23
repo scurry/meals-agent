@@ -6,7 +6,7 @@
 [![Data](https://img.shields.io/badge/data-Markdown%20%2B%20YAML-lightgrey)](./docs)
 [![Diet](https://img.shields.io/badge/diet-Mediterranean-seagreen)](./CLAUDE.md)
 
-Meal OS is a personal, file-backed meal planning system for a household in Epping/Northwood, New Hampshire. It uses structured Markdown, YAML, grocery flyers, and receipt history to maintain a recipe rotation, detect sale opportunities, generate weekly meal plans, and produce aisle-grouped shopping lists.
+Meal OS is a personal, file-backed meal planning system for a household. It uses structured Markdown, YAML, grocery flyers, and receipt history to maintain a recipe rotation, detect sale opportunities, generate weekly meal plans, and produce aisle-grouped shopping lists.
 
 This repository is designed for two audiences:
 
@@ -104,6 +104,11 @@ Drop receipt images into [`docs/receipts/images`](./docs/receipts/images) or pas
 ```
 
 This updates the price ledger used for cost estimates and sale detection.
+
+For public-repo hygiene:
+
+- [`docs/receipts/price-history.yaml`](./docs/receipts/price-history.yaml) is intended for local use and is gitignored.
+- [`docs/receipts/price-history.sample.yaml`](./docs/receipts/price-history.sample.yaml) is the sanitized example tracked in Git.
 
 ### 7. Generate the weekly plan
 
@@ -205,4 +210,5 @@ The repo is usable now as a personal planning system and is also set up for iter
 
 - There is currently no standalone CLI, web app, or packaged release.
 - Receipt images may contain sensitive information; review them before committing.
+- Keep live receipt-derived data local where appropriate; use the sample ledger for documentation and sharing.
 - No license file is present in the repository yet. If you intend to share or reuse this project publicly, add one explicitly.

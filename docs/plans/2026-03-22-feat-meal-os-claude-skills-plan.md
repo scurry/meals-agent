@@ -12,7 +12,7 @@ origin: docs/brainstorms/2026-03-22-meal-os-skills-brainstorm.md
 
 Build three Claude Code skills (`/meal-add`, `/meal-flyer`, `/meal-plan`) that implement a lightweight Phase 0 of the Meal OS system. Claude is the intelligence layer; markdown files in `docs/` are the data store; Joplin or Google Keep is the UI.
 
-This is a personal-use system for a family in Epping/Northwood NH shopping at Market Basket and Hannaford's, following a Mediterranean diet with a 12-15 meal rotation.
+This is a personal-use system for a family shopping at Market Basket and Hannaford's, following a Mediterranean diet with a 12-15 meal rotation.
 
 ## Problem Statement
 
@@ -49,7 +49,7 @@ Create the project scaffolding and reference data that all three skills depend o
 ```markdown
 # Meal OS
 
-Personal meal planning system for a family in Epping/Northwood NH.
+Personal meal planning system for a family.
 
 ## Hard Constraints
 - Mediterranean diet only

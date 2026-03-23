@@ -40,7 +40,7 @@ If it does not exist, write `CLAUDE.md` at the project root:
 ```markdown
 # Meal OS
 
-Personal meal planning system for a family in Epping/Northwood NH.
+Personal meal planning system for a family.
 
 ## Hard Constraints
 - Mediterranean diet only

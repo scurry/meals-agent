@@ -111,6 +111,8 @@ Confirm? (yes / fix [#] [canonical_id] / skip [#])
 
 Write confirmed items to `docs/receipts/price-history.yaml`.
 
+Note: in public repos, keep `docs/receipts/price-history.yaml` local-only and gitignored. Use `docs/receipts/price-history.sample.yaml` as the committed example file.
+
 ### Ledger format:
 
 ```yaml

@@ -18,6 +18,7 @@ If the user provides a file path ending in `.pdf`:
 - Read the PDF using the Read tool
 - For PDFs over 20 pages, paginate: read pages 1-20, then 21-40, etc.
 - Focus on food items — skip pages that are clearly non-food (cleaning supplies, pharmacy, seasonal items)
+- After the flyer markdown is successfully written and verified, delete the source PDF so raw flyer files do not accumulate in the repo
 
 ### Option B: Pasted Text
 If the user pastes text from a store website or flyer:
@@ -174,6 +175,8 @@ Consider building meals around these items — they're priced to get you in the 
 - [Item description] → marked `?` ([reason or suggestion for canonical mapping])
 ```
 
+If the source input was a local PDF file and the markdown flyer was written successfully, delete the PDF after saving the markdown output. Do not keep a separate archived PDF copy.
+
 ## Step 11: Confirm
 
 Output a summary:
@@ -193,6 +196,8 @@ Flyer saved: docs/flyers/YYYY-MM-DD-<store-slug>.md
 
   Loss leaders detected: [N items, or "none"]
   - [list if any]
+
+  Source PDF deleted: [yes/no/not-applicable]
 
 Review items marked with ? and decide if they should be added to docs/canonical-ingredients.yaml.
 ```

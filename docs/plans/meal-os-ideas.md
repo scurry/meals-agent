@@ -5,7 +5,7 @@
 > Items marked **[UNDECIDED]** need a choice before building. Items marked **[DECIDED]** are settled.
 
 1. **[UNDECIDED]** Which specific 12–15 Mediterranean recipes will form the starter rotation? (candidate list exists; final cuts not made)
-2. **[DECIDED]** In Epping, NH or Northwood, NH use Market Basket or Hannaford's flyers to shop.
+2. **[DECIDED]** Use Market Basket or Hannaford's flyers.
 3. **[UNDECIDED]** When do we start building the optimization layer vs. staying manual? (rough guidance: after 4–6 weeks of discovery, but no firm trigger defined)
 4. **[DECIDED]** How will meal ratings and weekly logs be captured during Phase 1? Using the output of markdown a simple ratings page will be created and manually filled out in Joplin or Google Keep.
 5. **[DECIDED]** Diet: Mediterranean only
