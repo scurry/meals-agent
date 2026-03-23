@@ -214,4 +214,3 @@ The repo is usable now as a personal planning system and is also set up for iter
 - There is currently no standalone CLI, web app, or packaged release.
 - Receipt images may contain sensitive information; review them before committing.
 - Keep live receipt-derived data local where appropriate; use the sample ledger for documentation and sharing.
-- No license file is present in the repository yet. If you intend to share or reuse this project publicly, add one explicitly.
