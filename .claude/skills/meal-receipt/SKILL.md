@@ -149,14 +149,15 @@ Write any new alias mappings (from user corrections or high-confidence matches) 
 ```yaml
 # Learned receipt abbreviation → canonical ingredient ID
 # Added automatically when user corrects a fuzzy match
-MB CKNBRST: chicken_breast
-PERDUE CKNBRST: chicken_breast
-MB GRAPE TOMATO: cherry_tomato
-EVOO 25OZ: olive_oil
-CHOBANI GREEK YOG: greek_yogurt
+'MB CKNBRST': chicken_breast
+'PERDUE CKNBRST': chicken_breast
+'MB GRAPE TOMATO': cherry_tomato
+'EVOO 25OZ': olive_oil
+'CHOBANI GREEK YOG': greek_yogurt
 ```
 
 ### Rules:
+- **Always single-quote alias keys** — receipt text is unpredictable and may contain `#`, `:`, `%`, or other YAML-special characters
 - If the file doesn't exist yet, create it with a header comment
 - If the file exists, read it first and append new entries
 - Never overwrite existing aliases (if a conflict arises, keep the existing one and warn)
