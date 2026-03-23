@@ -100,7 +100,7 @@ For each sale item with a "Save $X" value: compute `savings_pct = save_amount / 
 
 ### Method 2 — Price History Comparison (when data exists)
 
-Read `docs/receipts/price-history.yaml` if it exists.
+Read `data/receipts/price-history.yaml` if it exists.
 
 For each sale item that has a canonical ID (not `?`):
 1. Look up the canonical ID in the price history
@@ -131,17 +131,17 @@ If no items meet either threshold, omit this section entirely.
 
 ## Step 9: Check for Collisions
 
-Generate filename: `docs/flyers/YYYY-MM-DD-<store-slug>.md`
+Generate filename: `data/flyers/YYYY-MM-DD-<store-slug>.md`
 - Store slug: `market-basket` or `hannafords`
-- Example: `docs/flyers/2026-03-22-market-basket.md`
+- Example: `data/flyers/2026-03-22-market-basket.md`
 
 If the file already exists, ask: "A flyer for [store] on [date] already exists. Overwrite, save as [date]-[store]-2.md, or cancel?"
 
 ## Step 10: Write the Flyer File
 
-Ensure the directory exists: run `mkdir -p docs/flyers` via Bash before writing.
+Ensure the directory exists: run `mkdir -p data/flyers` via Bash before writing.
 
-Write to `docs/flyers/YYYY-MM-DD-<store-slug>.md` using this format:
+Write to `data/flyers/YYYY-MM-DD-<store-slug>.md` using this format:
 
 ```markdown
 ---
@@ -182,7 +182,7 @@ If the source input was a local PDF file and the markdown flyer was written succ
 Output a summary:
 
 ```
-Flyer saved: docs/flyers/YYYY-MM-DD-<store-slug>.md
+Flyer saved: data/flyers/YYYY-MM-DD-<store-slug>.md
 
   Store: [Store Name]
   Date range: [date range]

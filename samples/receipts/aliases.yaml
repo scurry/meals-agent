@@ -1,0 +1,9 @@
+# Sample aliases file
+# Sanitized example for public repos and tests.
+# Keys below are fictional receipt abbreviations.
+
+'SAMPLE CKNBRST': chicken_breast
+'SAMPLE GRAPE TOMATO': cherry_tomato
+'SAMPLE EVOO 25OZ': olive_oil
+'SAMPLE GREEK YOG': greek_yogurt
+'SAMPLE BABY SPINACH': spinach

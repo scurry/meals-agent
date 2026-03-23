@@ -15,12 +15,19 @@ Personal meal planning system for a family.
 - 35+ unique ingredients: plan is too complex, suggest alternatives
 
 ## Directory Structure
+
+### docs/ — project assets (tracked in git)
 - docs/recipes/ — one markdown file per recipe (from /meal-add)
-- docs/flyers/ — one markdown file per weekly store flyer (from /meal-flyer)
-- docs/meal-plans/ — weekly meal plans (from /meal-plan)
-- docs/shopping-lists/ — aisle-grouped shopping lists (from /meal-plan)
-- docs/receipts/ — receipt images, price history ledger, and OCR aliases (from /meal-receipt)
 - docs/canonical-ingredients.yaml — authoritative ingredient normalization reference
+
+### data/ — local household data (gitignored)
+- data/flyers/ — parsed weekly store flyers (from /meal-flyer)
+- data/meal-plans/ — weekly meal plans (from /meal-plan)
+- data/shopping-lists/ — aisle-grouped shopping lists (from /meal-plan)
+- data/receipts/ — receipt images, price history ledger, and OCR aliases (from /meal-receipt)
+
+### samples/ — sanitized examples (tracked in git)
+- samples/flyers/, samples/meal-plans/, samples/shopping-lists/, samples/receipts/
 
 ## Skills
 - /meal-add — recipe intake and normalization

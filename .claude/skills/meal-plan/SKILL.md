@@ -49,7 +49,7 @@ For each recipe, parse the YAML frontmatter to extract:
 **If 1-4 recipes exist:** Proceed but note: "Only N recipes in rotation — plan will include all available meals."
 
 ### 2b. Flyers
-Read `docs/flyers/*.md` files. Use the filename date to determine recency.
+Read `data/flyers/*.md` files. Use the filename date to determine recency.
 
 **Current flyers:** files with a date within the last 7 days (based on today's date vs. filename date YYYY-MM-DD).
 
@@ -63,7 +63,7 @@ For each current flyer, parse:
 - The "Likely Loss Leaders" section to get canonical IDs flagged as loss leaders (these get a higher scoring bonus than regular on-sale items)
 
 ### 2c. Recent Plans
-Read the most recent `docs/meal-plans/*.md` file (by filename date — use the single most recent file regardless of age).
+Read the most recent `data/meal-plans/*.md` file (by filename date — use the single most recent file regardless of age).
 
 Extract the list of meal names from the "Selected Meals" section. These meals get a repetition penalty.
 
@@ -80,7 +80,7 @@ Read `docs/canonical-ingredients.yaml` for:
 "docs/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-plan."
 
 ### 2e. Price History
-Read `docs/receipts/price-history.yaml` if it exists.
+Read `data/receipts/price-history.yaml` if it exists.
 
 For each canonical ingredient, compute the average price from all ledger entries. Use these averages to estimate recipe costs when no cost data exists in the recipe's Ratings section.
 
@@ -155,9 +155,9 @@ Confirm this plan? (yes / swap [#] for [recipe name] / change to [N] meals / can
 
 ## Step 5: Write Meal Plan File
 
-Ensure directories exist: run `mkdir -p docs/meal-plans docs/shopping-lists` via Bash before writing.
+Ensure directories exist: run `mkdir -p data/meal-plans data/shopping-lists` via Bash before writing.
 
-Write to `docs/meal-plans/YYYY-MM-DD-plan.md` (using today's date):
+Write to `data/meal-plans/YYYY-MM-DD-plan.md` (using today's date):
 
 ```markdown
 ---
@@ -212,7 +212,7 @@ store_flyers:
 
 ## Step 6: Generate Shopping List
 
-Write to `docs/shopping-lists/YYYY-MM-DD-list.md` (using today's date):
+Write to `data/shopping-lists/YYYY-MM-DD-list.md` (using today's date):
 
 ### Building the list
 
@@ -284,8 +284,8 @@ Output a summary:
 ```
 Meal plan generated!
 
-  Plan: docs/meal-plans/YYYY-MM-DD-plan.md
-  Shopping list: docs/shopping-lists/YYYY-MM-DD-list.md
+  Plan: data/meal-plans/YYYY-MM-DD-plan.md
+  Shopping list: data/shopping-lists/YYYY-MM-DD-list.md
 
   This week's meals:
   1. [Meal name] — ~$[cost]

@@ -14,7 +14,7 @@ Process grocery receipt images to build a price history ledger for cost estimate
 The user provides receipt images in one of two ways:
 
 ### Option A: Folder Scan
-Scan `docs/receipts/images/` for image files (`.jpg`, `.jpeg`, `.png`). Ignore files in the `processed/` subfolder.
+Scan `data/receipts/images/` for image files (`.jpg`, `.jpeg`, `.png`). Ignore files in the `processed/` subfolder.
 
 Group images into receipts by **set ID** — everything before the last `-N` in the filename:
 - `mb-1.jpg`, `mb-2.jpg`, `mb-3.jpg` → set "mb" (one receipt, 3 pages)
@@ -29,13 +29,13 @@ If the user provides image paths directly (e.g., `/meal-receipt @mb-1.jpg @mb-2.
 - If yes, treat as one set ordered by the filenames
 - If no, ask the user to clarify grouping
 
-If no images are found or provided, say: "No receipt images found. Drop photos in docs/receipts/images/ (e.g., mb-1.jpg, mb-2.jpg) or pass them directly: /meal-receipt @receipt.jpg"
+If no images are found or provided, say: "No receipt images found. Drop photos in data/receipts/images/ (e.g., mb-1.jpg, mb-2.jpg) or pass them directly: /meal-receipt @receipt.jpg"
 
 ## Step 2: Load References
 
 Read these files in parallel:
 - `docs/canonical-ingredients.yaml` — for matching items to canonical IDs
-- `docs/receipts/aliases.yaml` — for learned abbreviation mappings (if file exists)
+- `data/receipts/aliases.yaml` — for learned abbreviation mappings (if file exists)
 
 **If canonical-ingredients.yaml does not exist:** Stop and tell the user:
 "docs/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-receipt."
@@ -69,7 +69,7 @@ If store or date cannot be determined from the receipt, ask the user.
 
 For each extracted line item, attempt to match to a canonical ingredient ID using this priority:
 
-1. **Exact alias match** — check `docs/receipts/aliases.yaml` for the item description
+1. **Exact alias match** — check `data/receipts/aliases.yaml` for the item description
 2. **Fuzzy match against canonical-ingredients.yaml** — compare to display names
 3. **Common abbreviation patterns** — apply known grocery shorthand:
    - CKN/CHKN = chicken, BRST = breast, THGH = thigh
@@ -102,16 +102,16 @@ Confirm? (yes / fix [#] [canonical_id] / skip [#])
 
 ### User corrections:
 - **yes** — save all matched items to the price ledger
-- **fix 6 pasta** — changes item 6's mapping to `pasta`; saves the abbreviation → canonical_id pair to `docs/receipts/aliases.yaml`
+- **fix 6 pasta** — changes item 6's mapping to `pasta`; saves the abbreviation → canonical_id pair to `data/receipts/aliases.yaml`
 - **skip 5** — marks item as non-food or irrelevant, excluded from ledger
 - Allow multiple corrections before final **yes**
 - After corrections, re-show the updated mapping for final confirmation
 
 ## Step 6: Update Price Ledger
 
-Write confirmed items to `docs/receipts/price-history.yaml`.
+Write confirmed items to `data/receipts/price-history.yaml`.
 
-Note: in public repos, keep `docs/receipts/price-history.yaml` local-only and gitignored. Use `docs/receipts/price-history.sample.yaml` as the committed example file.
+Note: `data/receipts/price-history.yaml` is gitignored. See `samples/receipts/price-history.yaml` for a sanitized example.
 
 ### Ledger format:
 
@@ -144,7 +144,7 @@ olive_oil:
 
 ## Step 7: Update Aliases
 
-Write any new alias mappings (from user corrections or high-confidence matches) to `docs/receipts/aliases.yaml`.
+Write any new alias mappings (from user corrections or high-confidence matches) to `data/receipts/aliases.yaml`.
 
 ### Aliases format:
 
@@ -167,7 +167,7 @@ Write any new alias mappings (from user corrections or high-confidence matches) 
 
 ## Step 8: Move Processed Images
 
-After successful processing, move all images in the receipt set from `docs/receipts/images/` to `docs/receipts/images/processed/` to prevent re-processing while preserving originals.
+After successful processing, move all images in the receipt set from `data/receipts/images/` to `data/receipts/images/processed/` to prevent re-processing while preserving originals.
 
 ## Step 9: Confirm
 
@@ -179,7 +179,7 @@ Receipt processed: [set ID] ([Store Name], [YYYY-MM-DD])
   Items matched: [N]
   Items skipped: [M] (non-food)
   New aliases learned: [K]
-  Price ledger updated: docs/receipts/price-history.yaml
+  Price ledger updated: data/receipts/price-history.yaml
 
   Notable prices vs. history:
   - [canonical_id]: $X.XX/unit (avg $Y.YY, ZZ% below/above average)
