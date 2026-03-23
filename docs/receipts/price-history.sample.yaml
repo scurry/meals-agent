@@ -1,0 +1,173 @@
+# Sample Price History Ledger
+# Sanitized example for public repos and tests.
+# Values below are randomized and do not reflect real purchases.
+
+egg:
+  - date: 2026-03-09
+    store: Market Basket
+    price: 3.29
+    unit: /doz
+    receipt: sample-mb-a
+    notes: Large brown eggs
+  - date: 2026-02-18
+    store: Hannaford's
+    price: 2.79
+    unit: /pkg
+    receipt: sample-hf-a
+    notes: Egg product
+
+chicken_breast:
+  - date: 2026-03-11
+    store: Hannaford's
+    price: 2.64
+    unit: /lb
+    receipt: sample-hf-b
+    notes: Boneless breast family pack
+  - date: 2026-02-27
+    store: Market Basket
+    price: 5.19
+    unit: /pkg
+    receipt: sample-mb-b
+    notes: Boneless breast package
+
+quinoa:
+  - date: 2026-03-02
+    store: Market Basket
+    price: 2.89
+    unit: /pkg
+    receipt: sample-mb-c
+    notes: Quinoa box
+
+spinach:
+  - date: 2026-03-14
+    store: Hannaford's
+    price: 3.19
+    unit: /bag
+    receipt: sample-hf-c
+    notes: Baby spinach
+
+bell_pepper:
+  - date: 2026-03-08
+    store: Market Basket
+    price: 1.49
+    unit: /each
+    receipt: sample-mb-d
+    notes: Green pepper
+
+lemon:
+  - date: 2026-03-01
+    store: Hannaford's
+    price: 1.89
+    unit: /bag
+    receipt: sample-hf-d
+
+greek_yogurt:
+  - date: 2026-02-22
+    store: Market Basket
+    price: 5.29
+    unit: /container
+    receipt: sample-mb-e
+    notes: Vanilla Greek yogurt
+
+salmon:
+  - date: 2026-03-05
+    store: Hannaford's
+    price: 12.49
+    unit: /pkg
+    receipt: sample-hf-e
+    notes: Fresh salmon fillet
+
+yellow_squash:
+  - date: 2026-03-03
+    store: Market Basket
+    price: 3.99
+    unit: /pkg
+    receipt: sample-mb-f
+    notes: Yellow squash
+
+yellow_onion:
+  - date: 2026-02-24
+    store: Hannaford's
+    price: 3.49
+    unit: /3lb
+    receipt: sample-hf-f
+    notes: Sweet onions
+
+all_purpose_flour:
+  - date: 2026-03-13
+    store: Market Basket
+    price: 4.79
+    unit: /bag
+    receipt: sample-mb-g
+    notes: Flour
+
+almond_butter:
+  - date: 2026-02-21
+    store: Hannaford's
+    price: 7.49
+    unit: /jar
+    receipt: sample-hf-g
+    notes: Almond butter
+
+almond_milk:
+  - date: 2026-03-12
+    store: Market Basket
+    price: 3.69
+    unit: /carton
+    receipt: sample-mb-h
+    notes: Vanilla almond milk
+
+bananas:
+  - date: 2026-03-10
+    store: Hannaford's
+    price: 0.59
+    unit: /lb
+    receipt: sample-hf-h
+    notes: Bananas
+
+blueberries:
+  - date: 2026-02-25
+    store: Market Basket
+    price: 3.49
+    unit: /pint
+    receipt: sample-mb-i
+
+broccoli:
+  - date: 2026-03-07
+    store: Hannaford's
+    price: 2.29
+    unit: /lb
+    receipt: sample-hf-i
+    notes: Broccoli crowns
+
+brown_rice:
+  - date: 2026-03-04
+    store: Market Basket
+    price: 3.79
+    unit: /pkg
+    receipt: sample-mb-j
+    notes: Brown rice
+
+cheddar_cheese:
+  - date: 2026-02-28
+    store: Hannaford's
+    price: 3.19
+    unit: /pkg
+    receipt: sample-hf-j
+    notes: Sharp cheddar
+
+chia_seeds:
+  - date: 2026-03-06
+    store: Market Basket
+    price: 5.49
+    unit: /pkg
+    receipt: sample-mb-k
+    notes: Chia seeds
+
+chicken_broth:
+  - date: 2026-03-15
+    store: Hannaford's
+    price: 2.09
+    unit: /carton
+    receipt: sample-hf-k
+    notes: Chicken broth

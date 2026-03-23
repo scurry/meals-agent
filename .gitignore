@@ -10,3 +10,6 @@ docs/receipts/images/*.png
 docs/receipts/images/processed/*.jpg
 docs/receipts/images/processed/*.jpeg
 docs/receipts/images/processed/*.png
+
+# Personal purchase history; keep a sanitized sample in git instead.
+docs/receipts/price-history.yaml
