@@ -4,7 +4,7 @@
 [![Project Type](https://img.shields.io/badge/project-docs--first-blue)](./docs)
 [![Workflow](https://img.shields.io/badge/workflow-Claude%20Code%20skills-orange)](./.claude/skills)
 [![Data](https://img.shields.io/badge/data-Markdown%20%2B%20YAML-lightgrey)](./data)
-[![Diet](https://img.shields.io/badge/diet-Mediterranean-seagreen)](./CLAUDE.md)
+[![Diet](https://img.shields.io/badge/diet-configurable-seagreen)](./samples/config.sample.yaml)
 
 Meal OS is a personal, file-backed meal planning system for a household. It uses structured Markdown, YAML, grocery flyers, and receipt history to maintain a recipe rotation, detect sale opportunities, generate weekly meal plans, and produce aisle-grouped shopping lists.
 
@@ -24,17 +24,16 @@ This repository is designed for two audiences:
 
 All project state lives in the repository. There is no database, backend service, or web UI.
 
-## Core Constraints
+## Configuration
 
-These rules currently shape every workflow in the repo:
+Each household customizes Meal OS through `data/config.yaml`, which controls:
 
-- Mediterranean diet only
-- No tuna
-- Primary stores: Market Basket and Hannaford's
-- Target meal rotation: 12 to 15 meals
-- Recipes should reuse 2 to 3 core canonical ingredients
+- **Diet style** (e.g., mediterranean, paleo, vegetarian)
+- **Excluded ingredients** (allergies or preferences)
+- **Grocery stores** (for flyer parsing and sale comparisons)
+- **Rotation and threshold targets**
 
-The authoritative project rules live in [`CLAUDE.md`](./CLAUDE.md).
+Running `/meal-setup` creates this file interactively. See [`samples/config.sample.yaml`](./samples/config.sample.yaml) for the format.
 
 ## Repository Layout
 
@@ -42,6 +41,7 @@ The authoritative project rules live in [`CLAUDE.md`](./CLAUDE.md).
 .
 ├── .claude/skills/          # Claude skill definitions for setup, recipe intake, flyers, planning, receipts
 ├── data/                    # Local household data (gitignored)
+│   ├── config.yaml              # Household preferences (diet, stores, thresholds)
 │   ├── canonical-ingredients.yaml
 │   ├── recipes/             # One recipe per Markdown file
 │   ├── flyers/              # Parsed store flyers
@@ -79,7 +79,7 @@ Run:
 /meal-setup
 ```
 
-This creates the required `data/` structure if it is missing and seeds the canonical ingredient reference.
+This creates the `data/` directory structure, asks a few setup questions (diet, stores, excluded ingredients), and seeds the config and canonical ingredient files.
 
 ### 4. Add recipes
 
@@ -186,7 +186,7 @@ This is a docs-first automation repo, not a conventional application. Changes us
 
 ### Suggested Review Checklist
 
-- Does the change preserve the Mediterranean/tuna/store constraints?
+- Does the change respect the user's `data/config.yaml` settings rather than hardcoding constraints?
 - Does it keep outputs deterministic enough to review in Git?
 - Does it avoid breaking the existing directory and file naming conventions?
 - Does it improve or preserve the user-facing confirmation and preview steps in each skill?

@@ -1,0 +1,30 @@
+# Meal OS — Household Configuration
+# Copy this file to data/config.yaml and customize for your household.
+# Created automatically by /meal-setup.
+
+# Diet style — used for recipe validation and ingredient checks.
+# Examples: mediterranean, whole30, paleo, keto, vegetarian, none
+diet: mediterranean
+
+# Ingredients to always exclude (family preferences, allergies, etc.)
+# Recipes containing these will trigger a confirmation prompt.
+excluded_ingredients:
+  - tuna
+
+# Grocery stores you shop at.
+# Used for flyer parsing and sale price comparisons.
+stores:
+  - Market Basket
+  - Hannaford's
+
+# Target number of meals in your active rotation.
+# /meal-plan uses this as context for rotation tightness warnings.
+rotation_target:
+  min: 12
+  max: 15
+
+# Weekly shopping list ingredient thresholds (excluding pantry staples).
+ingredient_thresholds:
+  target: 18        # ideal upper bound
+  warning: 25       # show a warning above this count
+  too_complex: 35   # suggest simplifying the plan

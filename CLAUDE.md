@@ -2,21 +2,17 @@
 
 Personal meal planning system for a family.
 
-## Hard Constraints
-- Mediterranean diet only
-- No tuna (family preference)
-- Stores: Market Basket, Hannaford's
-- Target rotation: 12-15 meals
-- Every recipe must reuse 2-3 core ingredients from data/canonical-ingredients.yaml
+## Household Configuration
 
-## Ingredient Thresholds
-- Weekly shopping list target: 12-18 unique ingredients (excluding pantry staples)
-- 25+ unique ingredients: warning
-- 35+ unique ingredients: plan is too complex, suggest alternatives
+User-specific constraints (diet, excluded ingredients, stores, thresholds) live in `data/config.yaml`.
+All skills read this file at startup. See `samples/config.sample.yaml` for the format and defaults.
+
+If `data/config.yaml` is missing, run `/meal-setup` to create it.
 
 ## Directory Structure
 
 ### data/ — local household data (gitignored)
+- data/config.yaml — household preferences: diet, stores, excluded ingredients, thresholds
 - data/recipes/ — one markdown file per recipe (from /meal-add)
 - data/canonical-ingredients.yaml — authoritative ingredient normalization reference
 - data/flyers/ — parsed weekly store flyers (from /meal-flyer)

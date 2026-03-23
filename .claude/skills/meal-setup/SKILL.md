@@ -5,7 +5,7 @@ description: Use when initializing the Meal OS project for the first time. Trigg
 
 # /meal-setup — Project Initialization
 
-Create the Meal OS directory structure and seed `data/canonical-ingredients.yaml` with the core Mediterranean ingredient set.
+Create the Meal OS directory structure, seed `data/config.yaml` with household preferences, and seed `data/canonical-ingredients.yaml` with the core ingredient set.
 
 **Announce at start:** "Setting up Meal OS project..."
 
@@ -15,6 +15,7 @@ Check what already exists to avoid overwriting:
 
 ```bash
 ls data/ 2>/dev/null && echo "data exists" || echo "data missing"
+ls data/config.yaml 2>/dev/null && echo "config exists" || echo "config missing"
 ls data/canonical-ingredients.yaml 2>/dev/null && echo "yaml exists" || echo "yaml missing"
 ```
 
@@ -43,40 +44,74 @@ If it does not exist, write `CLAUDE.md` at the project root:
 
 Personal meal planning system for a family.
 
-## Hard Constraints
-- Mediterranean diet only
-- No tuna (family preference)
-- Stores: Market Basket, Hannaford's
-- Target rotation: 12-15 meals
-- Every recipe must reuse 2-3 core ingredients from data/canonical-ingredients.yaml
+## Household Configuration
 
-## Ingredient Thresholds
-- Weekly shopping list target: 12-18 unique ingredients (excluding pantry staples)
-- 25+ unique ingredients: warning
-- 35+ unique ingredients: plan is too complex, suggest alternatives
+User-specific constraints (diet, excluded ingredients, stores, thresholds) live in `data/config.yaml`.
+All skills read this file at startup. See `samples/config.sample.yaml` for the format and defaults.
+
+If `data/config.yaml` is missing, run `/meal-setup` to create it.
 
 ## Directory Structure
-- data/recipes/ — one markdown file per recipe (from /meal-add, gitignored)
-- data/canonical-ingredients.yaml — authoritative ingredient normalization reference (gitignored)
-- data/flyers/ — parsed weekly store flyers (from /meal-flyer, gitignored)
-- data/meal-plans/ — weekly meal plans (from /meal-plan, gitignored)
-- data/shopping-lists/ — aisle-grouped shopping lists (from /meal-plan, gitignored)
-- data/receipts/ — receipt images, price history ledger, and OCR aliases (from /meal-receipt, gitignored)
-- samples/ — sanitized examples of each output type (committed)
+
+### data/ — local household data (gitignored)
+- data/config.yaml — household preferences (diet, stores, thresholds)
+- data/recipes/ — one markdown file per recipe (from /meal-add)
+- data/canonical-ingredients.yaml — authoritative ingredient normalization reference
+- data/flyers/ — parsed weekly store flyers (from /meal-flyer)
+- data/meal-plans/ — weekly meal plans (from /meal-plan)
+- data/shopping-lists/ — aisle-grouped shopping lists (from /meal-plan)
+- data/receipts/ — receipt images, price history ledger, and OCR aliases (from /meal-receipt)
+
+### samples/ — sanitized examples (tracked in git)
+- samples/flyers/, samples/meal-plans/, samples/shopping-lists/, samples/receipts/
 
 ## Skills
-- /meal-setup — initialize project structure (run once)
 - /meal-add — recipe intake and normalization
 - /meal-flyer — store flyer parsing + loss leader detection
-- /meal-receipt — receipt OCR, price tracking, and alias learning
 - /meal-plan — weekly meal planning + shopping list generation
+- /meal-receipt — receipt OCR, price tracking, and alias learning
 ```
 
-## Step 4: Create canonical-ingredients.yaml
+## Step 4: Create config.yaml
+
+**If the file already exists:** Ask — "data/config.yaml already exists. Overwrite with defaults (loses your customizations), or skip?"
+
+If skip, go to Step 5.
+
+If overwrite or creating new, ask the user these questions (use defaults if they say "use defaults"):
+1. "What diet style? (e.g., mediterranean, whole30, paleo, keto, vegetarian, none)" — default: `mediterranean`
+2. "Any ingredients to always exclude? (e.g., tuna, shellfish)" — default: none
+3. "What grocery stores do you shop at?" — default: none (user must provide at least one)
+
+Write `data/config.yaml` using the user's answers:
+
+```yaml
+# Meal OS — Household Configuration
+# Edit this file to customize your meal planning preferences.
+
+diet: [user's diet choice]
+
+excluded_ingredients:
+  - [user's excluded items, or omit section if none]
+
+stores:
+  - [user's stores]
+
+rotation_target:
+  min: 12
+  max: 15
+
+ingredient_thresholds:
+  target: 18
+  warning: 25
+  too_complex: 35
+```
+
+## Step 5: Create canonical-ingredients.yaml
 
 **If the file already exists:** Ask — "canonical-ingredients.yaml already exists. Overwrite with defaults (loses any custom entries), or skip?"
 
-If skip, go to Step 4.
+If skip, go to Step 6.
 
 If overwrite or creating new, write `data/canonical-ingredients.yaml`:
 
@@ -216,7 +251,7 @@ grains:
     pantry_staple: false
 ```
 
-## Step 5: Confirm
+## Step 6: Confirm
 
 Output:
 
@@ -232,10 +267,16 @@ Meal OS setup complete!
   - data/receipts/        ← receipt OCR and price tracking with /meal-receipt (local, gitignored)
   - samples/              ← sanitized examples (tracked in git)
 
+  config.yaml: [created / skipped — already exists]
+    Diet: [diet]
+    Excluded: [list or "none"]
+    Stores: [list]
+
   canonical-ingredients.yaml: [created with N ingredients / skipped — already exists]
 
 Next steps:
-  1. Run /meal-add to add your first Mediterranean recipe
+  1. Run /meal-add to add your first recipe
   2. Run /meal-flyer to import this week's store flyer
   3. Run /meal-plan to generate your first weekly plan
+  4. Edit data/config.yaml anytime to change your preferences
 ```

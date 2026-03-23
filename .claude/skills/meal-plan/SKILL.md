@@ -71,7 +71,17 @@ If the most recent plan is older than 7 days, still apply the penalty but add a 
 
 If no plan files exist at all, no repetition penalty applies.
 
-### 2d. Canonical Ingredients
+### 2d. Household Config
+Read `data/config.yaml` for:
+- `stores` list (for flyer matching and sale annotations)
+- `excluded_ingredients` (filter recipes before scoring)
+- `ingredient_thresholds` (for shopping list count checks)
+- `rotation_target` (for rotation tightness warnings)
+
+**If the file does not exist:** Stop and tell the user:
+"data/config.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-plan."
+
+### 2e. Canonical Ingredients
 Read `data/canonical-ingredients.yaml` for:
 - Aisle mappings (for shopping list grouping)
 - Pantry staple flags (for ingredient count thresholds)
@@ -79,7 +89,7 @@ Read `data/canonical-ingredients.yaml` for:
 **If the file does not exist:** Stop and tell the user:
 "data/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-plan."
 
-### 2e. Price History
+### 2f. Price History
 Read `data/receipts/price-history.yaml` if it exists.
 
 For each canonical ingredient, compute the average price from all ledger entries. Use these averages to estimate recipe costs when no cost data exists in the recipe's Ratings section.
@@ -263,19 +273,20 @@ unique_ingredients: [count excluding pantry staples]
 
 **Total estimated cost:** ~$[total] (excluding pantry staples)
 **Unique ingredients to buy:** [count]
-**Ingredient budget:** [count]/18 target — [on track / warning / over budget]
+**Ingredient budget:** [count]/[target from config] target — [on track / warning / over budget]
 ```
 
 ### Ingredient count check:
+Read `ingredient_thresholds` from `data/config.yaml`:
 - Count unique non-pantry-staple ingredients
-- If ≤18: "on track"
-- If 19-24: no comment needed
-- If 25-34: display warning "Above target — consider simplifying"
-- If 35+: display strong warning "Well over budget — this plan may be too complex"
+- If ≤ `target`: "on track"
+- If between `target` + 1 and `warning` - 1: no comment needed
+- If between `warning` and `too_complex` - 1: display warning "Above target — consider simplifying"
+- If ≥ `too_complex`: display strong warning "Well over budget — this plan may be too complex"
 
 ### Sale annotations:
 - For each ingredient on sale in a current flyer, bold the price and store name
-- If on sale at both stores, show the cheaper one: "**$2.49/lb @ Market Basket** (also $2.99/lb @ Hannaford's)"
+- If on sale at both stores, show the cheaper one: "**$X.XX/unit @ [Store A]** (also $Y.YY/unit @ [Store B])"
 
 ## Step 7: Confirm
 
@@ -295,7 +306,7 @@ Meal plan generated!
   5. [Meal name] — ~$[cost]
 
   Estimated total: ~$[total]
-  Ingredients to buy: [N] (target: 12-18)
+  Ingredients to buy: [N] (target: ≤[target from config])
   Shared ingredients: [N] appear in 2+ meals
   On-sale items used: [N]
 

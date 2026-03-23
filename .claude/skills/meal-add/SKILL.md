@@ -17,9 +17,18 @@ The user should paste recipe text along with the `/meal-add` command. If no reci
 
 "Please paste the recipe text (copy from any recipe website). Include the URL if you have it."
 
-## Step 2: Load Canonical Ingredients
+## Step 2: Load References
 
-Read `data/canonical-ingredients.yaml` from the project root. This is a **read-only** reference of core Mediterranean rotation ingredients — do NOT add new entries to this file. It defines the stable set of ingredients the family regularly uses.
+Read these files in parallel:
+
+### 2a. Household Config
+Read `data/config.yaml` to get the user's diet, excluded ingredients, and thresholds.
+
+**If the file does not exist:** Stop and tell the user:
+"data/config.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-add."
+
+### 2b. Canonical Ingredients
+Read `data/canonical-ingredients.yaml` from the project root. This is a **read-only** reference of core rotation ingredients — do NOT add new entries to this file. It defines the stable set of ingredients the family regularly uses.
 
 **If the file does not exist:** Stop and tell the user:
 "data/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-add."
@@ -71,20 +80,21 @@ For each ingredient in the recipe:
 
 Run these checks and report findings:
 
-### Tuna Check
-If any ingredient contains "tuna" (in any form — canned tuna, tuna steak, ahi tuna):
-- **Stop and ask the user:** "This recipe contains tuna, which is excluded per family preference. Add anyway, or discard?"
-- If user says discard, stop. If user says add, continue with a `warnings: [contains-tuna]` field in frontmatter.
+### Excluded Ingredient Check
+For each ingredient in `excluded_ingredients` from `data/config.yaml`:
+- If any recipe ingredient matches (in any form — e.g., for "tuna": canned tuna, tuna steak, ahi tuna):
+- **Stop and ask the user:** "This recipe contains [ingredient], which is excluded in your config. Add anyway, or discard?"
+- If user says discard, stop. If user says add, continue with a `warnings: [contains-[ingredient]]` field in frontmatter.
 
-### Mediterranean Check
-If the recipe contains ingredients that are clearly non-Mediterranean (heavy cream, pork, bacon, butter as primary fat, non-olive cooking oils like canola/vegetable oil in large quantities):
-- Add a `warnings: [non-mediterranean]` field in frontmatter
-- Note in output: "This recipe may not fit the Mediterranean diet — contains [ingredient]. Added with a warning tag."
+### Diet Check
+Read the `diet` field from `data/config.yaml`. If a diet is configured (not `none`), check whether the recipe contains ingredients that clearly conflict with that diet style. For example, for `mediterranean`: heavy cream, pork, bacon, butter as primary fat, non-olive cooking oils in large quantities.
+- Add a `warnings: [non-[diet]]` field in frontmatter
+- Note in output: "This recipe may not fit the [diet] diet — contains [ingredient]. Added with a warning tag."
 - **Still save the recipe** — the user decides.
 
 ### Ingredient Count Check
-Count the number of unique canonical ingredients. If >18:
-- Warn: "This recipe has N unique ingredients (target is ≤18). It may be complex for the weekly rotation."
+Read `ingredient_thresholds.target` from `data/config.yaml`. Count the number of unique canonical ingredients. If the count exceeds the target:
+- Warn: "This recipe has N unique ingredients (target is ≤[target]). It may be complex for the weekly rotation."
 - **Still save the recipe.**
 
 ## Step 6: Preview and Confirm
@@ -141,7 +151,7 @@ canonical_ingredients:
 extra_ingredients:
   - [non-canonical item 1, e.g., "whole-wheat pasta"]
   - [non-canonical item 2, e.g., "Parmesan cheese"]
-tags: [mediterranean, relevant-tags]
+tags: [[diet from config], relevant-tags]
 rating:
 date_added: [YYYY-MM-DD]
 ---
@@ -168,7 +178,7 @@ date_added: [YYYY-MM-DD]
 ### Frontmatter field rules:
 - `canonical_ingredients` — list only IDs that exist in canonical-ingredients.yaml, sorted alphabetically
 - `extra_ingredients` — list non-canonical ingredients by human-readable name (these flow to the shopping list from the Ingredients section). Omit trivial pantry basics (water, salt, pepper, cooking spray). If empty, omit the field entirely.
-- `tags` — always include `mediterranean`. Add relevant tags: `one-pan`, `sheet-pan`, `weeknight`, `salad`, `soup`, `bowl`, `batch-prep`, `quick` (≤30 min total), `slow` (>60 min total)
+- `tags` — always include the `diet` value from `data/config.yaml` (e.g., `mediterranean`). Add relevant tags: `one-pan`, `sheet-pan`, `weeknight`, `salad`, `soup`, `bowl`, `batch-prep`, `quick` (≤30 min total), `slow` (>60 min total)
 - `rating` — leave blank (user fills in manually after cooking)
 - `date_added` — today's date in YYYY-MM-DD format
 

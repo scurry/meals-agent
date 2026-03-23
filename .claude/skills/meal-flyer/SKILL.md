@@ -26,11 +26,13 @@ If the user pastes text from a store website or flyer:
 
 If no input is provided, ask: "Please provide the store flyer — either paste the text or give me the path to a PDF file."
 
-## Step 2: Identify the Store
+## Step 2: Load Config and Identify the Store
+
+Read `data/config.yaml` to get the user's store list.
 
 Determine which store this flyer is from:
-- Look for store name in the flyer content (Market Basket, Hannaford's, etc.)
-- If not obvious, ask: "Which store is this flyer from? (Market Basket or Hannaford's)"
+- Look for store name in the flyer content
+- If not obvious, ask: "Which store is this flyer from?" and list the stores from config as options
 
 ## Step 3: Determine Date Range
 
@@ -86,9 +88,9 @@ For each food item:
 
 ## Step 7: Generate Summary
 
-Identify which ingredients from the core Mediterranean set (~24 items in canonical-ingredients.yaml) are on sale this week. List them with price and store name.
+Identify which ingredients from the core set (~24 items in canonical-ingredients.yaml) are on sale this week. List them with price and store name.
 
-If no core ingredients are on sale, note: "No core Mediterranean ingredients on sale this week."
+If no core ingredients are on sale, note: "No core ingredients on sale this week."
 
 ## Step 8: Detect Likely Loss Leaders
 
@@ -191,7 +193,7 @@ Flyer saved: data/flyers/YYYY-MM-DD-<store-slug>.md
   Marked for review (?): [K items]
   Skipped (non-food): [J items]
 
-  Core Mediterranean ingredients on sale:
+  Core ingredients on sale:
   - [list or "none"]
 
   Loss leaders detected: [N items, or "none"]
