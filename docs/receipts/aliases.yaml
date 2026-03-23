@@ -1,0 +1,50 @@
+# Learned receipt abbreviation → canonical ingredient ID
+# Added automatically when user corrects a fuzzy match or confirms a high-confidence match
+
+# Auto-confirmed (high-confidence matches)
+MB LARGE BROWN DOZ: egg
+PERDUE BONELESS BREAST 4# ABF: chicken_breast
+SUCCESS QUINOA: quinoa
+ORG BABY SPINACH WRAPPED: spinach
+ORG GREEN PEPPER WRAPPED: bell_pepper
+LEMONS: lemon
+CABOT 10% VAN GREEK YOGURT: greek_yogurt
+
+# User corrections
+FRESH FISH: salmon
+PERDUE BONELESS: chicken_breast
+EGGS50: egg
+OR YELLOW SQUASH WRAPPED: yellow_squash
+3LB SWEET ONIONS PER: yellow_onion
+SPECIAL DARK 6PK: dark_chocolate_bars
+
+# Non-canonical items confirmed 2026-03-22
+SL 100% WHOLE WHEAT: whole_wheat_bread
+FF RS CHIX BROTH: chicken_broth
+NEWMAN TOMATO BASIL: pasta_sauce
+PREGO HRT SMRT TRADT: pasta_sauce
+BARNEY BUTTER SMOOTH: almond_butter
+MINUTE RICE BROWN LG: brown_rice
+KA FLOUR: all_purpose_flour
+TUTTOROSSO NS CRUSH: crushed_tomatoes
+CAMP CRM OF MSHRM SP: cream_of_mushroom_soup
+NBC RITZ CRACKERS: crackers
+BARILLA #65 FARFALLE: pasta_farfalle
+VERMONT MAID SYRUP: maple_syrup
+BARILLA #13 LINGUINE: pasta_linguine
+BARILLA #41 ELBOWS: pasta_elbows
+CABOT EXTRA SHARP: cheddar_cheese
+MB PARM CHSE: parmesan_cheese
+SOUR CREAM: sour_cream
+ALMOND BREEZE VANILLA: almond_milk
+OAK 1% LOW FAT GAL: milk
+MB MOZZARELLA SHRED: mozzarella_cheese
+BLUEBERRIES: blueberries
+BROCCOLI CROWNS: broccoli
+1# STRWBERRY: strawberries
+BANANAS: bananas
+HONEYDEW MELONS: honeydew_melon
+5LB RUSSET POTATO: russet_potato
+CRNNIN CHIA SEED ORG: chia_seeds
+MB CUT CORN POLY: frozen_corn
+MB PETITE PEAS POLY: frozen_peas
