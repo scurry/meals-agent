@@ -19,10 +19,10 @@ The user should paste recipe text along with the `/meal-add` command. If no reci
 
 ## Step 2: Load Canonical Ingredients
 
-Read `docs/canonical-ingredients.yaml` from the project root. This is a **read-only** reference of core Mediterranean rotation ingredients — do NOT add new entries to this file. It defines the stable set of ingredients the family regularly uses.
+Read `data/canonical-ingredients.yaml` from the project root. This is a **read-only** reference of core Mediterranean rotation ingredients — do NOT add new entries to this file. It defines the stable set of ingredients the family regularly uses.
 
 **If the file does not exist:** Stop and tell the user:
-"docs/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-add."
+"data/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-add."
 
 ## Step 3: Parse the Recipe
 
@@ -115,15 +115,15 @@ Generate a filename slug from the recipe name:
 - Remove special characters
 - Example: "Lemon-Garlic Chicken with Green Beans" → `lemon-garlic-chicken-with-green-beans`
 
-Check if `docs/recipes/<slug>.md` already exists:
-- If it exists, **warn the user**: "A recipe with this name already exists at docs/recipes/<slug>.md. Overwrite (will lose any existing ratings), rename, or cancel?"
+Check if `data/recipes/<slug>.md` already exists:
+- If it exists, **warn the user**: "A recipe with this name already exists at data/recipes/<slug>.md. Overwrite (will lose any existing ratings), rename, or cancel?"
 - **Never silently overwrite** — ratings data in the existing file could be lost.
 
 ## Step 8: Write the Recipe File
 
-Ensure the directory exists: run `mkdir -p docs/recipes` via Bash before writing.
+Ensure the directory exists: run `mkdir -p data/recipes` via Bash before writing.
 
-Write to `docs/recipes/<slug>.md` using this exact format:
+Write to `data/recipes/<slug>.md` using this exact format:
 
 ```markdown
 ---
@@ -177,7 +177,7 @@ date_added: [YYYY-MM-DD]
 Output a summary:
 
 ```
-Recipe saved: docs/recipes/<slug>.md
+Recipe saved: data/recipes/<slug>.md
 
   Name: [Recipe Name]
   Protein: [protein display name]

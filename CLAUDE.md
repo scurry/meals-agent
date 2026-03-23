@@ -7,7 +7,7 @@ Personal meal planning system for a family.
 - No tuna (family preference)
 - Stores: Market Basket, Hannaford's
 - Target rotation: 12-15 meals
-- Every recipe must reuse 2-3 core ingredients from docs/canonical-ingredients.yaml
+- Every recipe must reuse 2-3 core ingredients from data/canonical-ingredients.yaml
 
 ## Ingredient Thresholds
 - Weekly shopping list target: 12-18 unique ingredients (excluding pantry staples)
@@ -16,11 +16,9 @@ Personal meal planning system for a family.
 
 ## Directory Structure
 
-### docs/ — project assets (tracked in git)
-- docs/recipes/ — one markdown file per recipe (from /meal-add)
-- docs/canonical-ingredients.yaml — authoritative ingredient normalization reference
-
 ### data/ — local household data (gitignored)
+- data/recipes/ — one markdown file per recipe (from /meal-add)
+- data/canonical-ingredients.yaml — authoritative ingredient normalization reference
 - data/flyers/ — parsed weekly store flyers (from /meal-flyer)
 - data/meal-plans/ — weekly meal plans (from /meal-plan)
 - data/shopping-lists/ — aisle-grouped shopping lists (from /meal-plan)

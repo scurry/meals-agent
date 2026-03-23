@@ -34,7 +34,7 @@ If no constraints are given, use defaults: 5 meals, no exclusions.
 Read these files in parallel:
 
 ### 2a. Recipes
-Read all `docs/recipes/*.md` files using Glob to find them, then Read each one.
+Read all `data/recipes/*.md` files using Glob to find them, then Read each one.
 
 For each recipe, parse the YAML frontmatter to extract:
 - `name`
@@ -44,7 +44,7 @@ For each recipe, parse the YAML frontmatter to extract:
 - `total_time`
 - `tags`
 
-**If 0 recipes exist:** Stop and tell the user: "No recipes found in docs/recipes/. Run /meal-add to add recipes first."
+**If 0 recipes exist:** Stop and tell the user: "No recipes found in data/recipes/. Run /meal-add to add recipes first."
 
 **If 1-4 recipes exist:** Proceed but note: "Only N recipes in rotation — plan will include all available meals."
 
@@ -72,12 +72,12 @@ If the most recent plan is older than 7 days, still apply the penalty but add a 
 If no plan files exist at all, no repetition penalty applies.
 
 ### 2d. Canonical Ingredients
-Read `docs/canonical-ingredients.yaml` for:
+Read `data/canonical-ingredients.yaml` for:
 - Aisle mappings (for shopping list grouping)
 - Pantry staple flags (for ingredient count thresholds)
 
 **If the file does not exist:** Stop and tell the user:
-"docs/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-plan."
+"data/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-plan."
 
 ### 2e. Price History
 Read `data/receipts/price-history.yaml` if it exists.
@@ -200,13 +200,13 @@ store_flyers:
 
 ## Unrated Meals to Review After This Week
 
-- [ ] [Recipe Name] → edit docs/recipes/[slug].md
+- [ ] [Recipe Name] → edit data/recipes/[slug].md
 ```
 
 ### Warning conditions to check:
 - Flyer data is stale or missing
 - Any selected meals are unrated (remind user to fill in ratings after cooking)
-- Rotation is tight (fewer than 8 recipes total in docs/recipes/)
+- Rotation is tight (fewer than 8 recipes total in data/recipes/)
 - Ingredient count exceeds threshold (check after generating shopping list)
 - Cost estimates are rough — only include them when a recipe's `Ratings` section has an actual cost entry. If no cost data exists for a meal, omit the estimate rather than guessing. Add a note in the Warnings section: "Cost estimates incomplete — fill in recipe ratings after cooking."
 

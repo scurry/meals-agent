@@ -1,0 +1,52 @@
+# Meal OS — Canonical Ingredient Reference (Sample)
+# Each entry: display_name, aisle, pantry_staple flag
+# snake_case IDs are used in recipe files and flyer mappings.
+# Full file lives at data/canonical-ingredients.yaml (gitignored).
+
+proteins:
+  chicken_thigh:
+    display_name: Chicken Thighs
+    aisle: Meat & Seafood
+    pantry_staple: false
+  salmon:
+    display_name: Salmon
+    aisle: Meat & Seafood
+    pantry_staple: false
+  chickpea:
+    display_name: Chickpeas (canned)
+    aisle: Canned & Dry Goods
+    pantry_staple: false
+
+vegetables:
+  bell_pepper:
+    display_name: Bell Peppers
+    aisle: Produce
+    pantry_staple: false
+  cherry_tomato:
+    display_name: Cherry Tomatoes
+    aisle: Produce
+    pantry_staple: false
+  spinach:
+    display_name: Spinach / Baby Spinach
+    aisle: Produce
+    pantry_staple: false
+
+flavor_base:
+  garlic:
+    display_name: Garlic
+    aisle: Produce
+    pantry_staple: true
+  lemon:
+    display_name: Lemons
+    aisle: Produce
+    pantry_staple: false
+  olive_oil:
+    display_name: Olive Oil
+    aisle: Pantry
+    pantry_staple: true
+
+grains:
+  quinoa:
+    display_name: Quinoa
+    aisle: Grains & Pasta
+    pantry_staple: true

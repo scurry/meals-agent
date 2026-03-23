@@ -34,11 +34,11 @@ If no images are found or provided, say: "No receipt images found. Drop photos i
 ## Step 2: Load References
 
 Read these files in parallel:
-- `docs/canonical-ingredients.yaml` — for matching items to canonical IDs
+- `data/canonical-ingredients.yaml` — for matching items to canonical IDs
 - `data/receipts/aliases.yaml` — for learned abbreviation mappings (if file exists)
 
 **If canonical-ingredients.yaml does not exist:** Stop and tell the user:
-"docs/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-receipt."
+"data/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-receipt."
 
 ## Step 3: OCR Receipt Images
 

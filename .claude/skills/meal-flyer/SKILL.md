@@ -41,10 +41,10 @@ Look for a validity date range in the flyer content (e.g., "Valid 3/22 - 3/28", 
 
 ## Step 4: Load Canonical Ingredients
 
-Read `docs/canonical-ingredients.yaml` from the project root. This is the normalization reference for mapping sale items.
+Read `data/canonical-ingredients.yaml` from the project root. This is the normalization reference for mapping sale items.
 
 **If the file does not exist:** Stop and tell the user:
-"docs/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-flyer."
+"data/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-flyer."
 
 ## Step 5: Extract Sale Items
 
@@ -199,5 +199,5 @@ Flyer saved: data/flyers/YYYY-MM-DD-<store-slug>.md
 
   Source PDF deleted: [yes/no/not-applicable]
 
-Review items marked with ? and decide if they should be added to docs/canonical-ingredients.yaml.
+Review items marked with ? and decide if they should be added to data/canonical-ingredients.yaml.
 ```

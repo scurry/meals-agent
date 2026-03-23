@@ -3,7 +3,7 @@
 [![Status](https://img.shields.io/badge/status-active-darkgreen)](./README.md)
 [![Project Type](https://img.shields.io/badge/project-docs--first-blue)](./docs)
 [![Workflow](https://img.shields.io/badge/workflow-Claude%20Code%20skills-orange)](./.claude/skills)
-[![Data](https://img.shields.io/badge/data-Markdown%20%2B%20YAML-lightgrey)](./docs)
+[![Data](https://img.shields.io/badge/data-Markdown%20%2B%20YAML-lightgrey)](./data)
 [![Diet](https://img.shields.io/badge/diet-Mediterranean-seagreen)](./CLAUDE.md)
 
 Meal OS is a personal, file-backed meal planning system for a household. It uses structured Markdown, YAML, grocery flyers, and receipt history to maintain a recipe rotation, detect sale opportunities, generate weekly meal plans, and produce aisle-grouped shopping lists.
@@ -15,12 +15,12 @@ This repository is designed for two audiences:
 
 ## What This Project Does
 
-- Stores recipes as individual Markdown files in [`docs/recipes`](./docs/recipes).
-- Parses weekly store flyers into normalized sale data in [`docs/flyers`](./docs/flyers).
-- Builds weekly meal plans in [`docs/meal-plans`](./docs/meal-plans).
-- Generates shopping lists in [`docs/shopping-lists`](./docs/shopping-lists).
-- Tracks receipt-derived price history in [`docs/receipts`](./docs/receipts).
-- Normalizes ingredients through [`docs/canonical-ingredients.yaml`](./docs/canonical-ingredients.yaml).
+- Stores recipes as individual Markdown files in `data/recipes/`.
+- Parses weekly store flyers into normalized sale data in `data/flyers/`.
+- Builds weekly meal plans in `data/meal-plans/`.
+- Generates shopping lists in `data/shopping-lists/`.
+- Tracks receipt-derived price history in `data/receipts/`.
+- Normalizes ingredients through `data/canonical-ingredients.yaml`.
 
 All project state lives in the repository. There is no database, backend service, or web UI.
 
@@ -41,14 +41,20 @@ The authoritative project rules live in [`CLAUDE.md`](./CLAUDE.md).
 ```text
 .
 ├── .claude/skills/          # Claude skill definitions for setup, recipe intake, flyers, planning, receipts
-├── docs/
+├── data/                    # Local household data (gitignored)
 │   ├── canonical-ingredients.yaml
+│   ├── recipes/             # One recipe per Markdown file
 │   ├── flyers/              # Parsed store flyers
 │   ├── meal-plans/          # Weekly meal plans
-│   ├── receipts/            # Receipt images, aliases, and price history
-│   ├── recipes/             # One recipe per Markdown file
 │   ├── shopping-lists/      # Generated shopping lists
-│   └── plans/               # Design and implementation planning docs
+│   └── receipts/            # Receipt images, aliases, and price history
+├── samples/                 # Sanitized examples (tracked in git)
+│   ├── recipes/
+│   ├── flyers/
+│   ├── meal-plans/
+│   ├── shopping-lists/
+│   └── receipts/
+├── docs/plans/              # Design and implementation planning docs
 └── CLAUDE.md                # Project operating rules and directory contract
 ```
 
@@ -73,7 +79,7 @@ Run:
 /meal-setup
 ```
 
-This creates the required `docs/` structure if it is missing and seeds the canonical ingredient reference.
+This creates the required `data/` structure if it is missing and seeds the canonical ingredient reference.
 
 ### 4. Add recipes
 
@@ -83,7 +89,7 @@ Paste recipe text and run:
 /meal-add
 ```
 
-Recipes are saved as Markdown files in [`docs/recipes`](./docs/recipes).
+Recipes are saved as Markdown files in `data/recipes/`.
 
 ### 5. Import store flyers
 
@@ -93,11 +99,11 @@ Use pasted flyer text or a PDF and run:
 /meal-flyer
 ```
 
-Parsed flyers are written to [`docs/flyers`](./docs/flyers) and can include likely loss leaders.
+Parsed flyers are written to `data/flyers/` and can include likely loss leaders.
 
 ### 6. Process grocery receipts
 
-Drop receipt images into [`docs/receipts/images`](./docs/receipts/images) or pass them directly, then run:
+Drop receipt images into `data/receipts/images/` or pass them directly, then run:
 
 ```text
 /meal-receipt
@@ -105,10 +111,7 @@ Drop receipt images into [`docs/receipts/images`](./docs/receipts/images) or pas
 
 This updates the price ledger used for cost estimates and sale detection.
 
-For public-repo hygiene:
-
-- [`docs/receipts/price-history.yaml`](./docs/receipts/price-history.yaml) is intended for local use and is gitignored.
-- [`docs/receipts/price-history.sample.yaml`](./docs/receipts/price-history.sample.yaml) is the sanitized example tracked in Git.
+All household data lives in `data/` (gitignored). Sanitized examples are in `samples/`.
 
 ### 7. Generate the weekly plan
 
@@ -120,8 +123,8 @@ Run:
 
 Outputs:
 
-- Meal plan in [`docs/meal-plans`](./docs/meal-plans)
-- Shopping list in [`docs/shopping-lists`](./docs/shopping-lists)
+- Meal plan in `data/meal-plans/`
+- Shopping list in `data/shopping-lists/`
 
 ## Common Commands
 
@@ -146,9 +149,9 @@ Examples:
 
 At a high level, Meal OS:
 
-1. Reads recipe metadata from `docs/recipes/*.md`.
-2. Reads current flyer data from `docs/flyers/*.md`.
-3. Reads recent price history from `docs/receipts/price-history.yaml` when available.
+1. Reads recipe metadata from `data/recipes/*.md`.
+2. Reads current flyer data from `data/flyers/*.md`.
+3. Reads recent price history from `data/receipts/price-history.yaml` when available.
 4. Scores recipes using rating, ingredient overlap, on-sale ingredients, likely loss leaders, cost signals, and repetition penalties.
 5. Writes a plan and a shopping list back into the repository.
 
@@ -161,8 +164,8 @@ Because the workflow is file-backed, every output is inspectable and easy to ver
 This is a docs-first automation repo, not a conventional application. Changes usually fall into one of these categories:
 
 - Updating a skill in [`./.claude/skills`](./.claude/skills)
-- Adjusting canonical ingredient data in [`docs/canonical-ingredients.yaml`](./docs/canonical-ingredients.yaml)
-- Adding or refining recipe and flyer examples under [`docs`](./docs)
+- Adjusting canonical ingredient data in `data/canonical-ingredients.yaml`
+- Adding or refining recipe and flyer examples in `data/`
 - Writing design notes and implementation plans under [`docs/plans`](./docs/plans)
 
 ### Skill Inventory
@@ -179,7 +182,7 @@ This is a docs-first automation repo, not a conventional application. Changes us
 - Prefer Markdown and YAML over introducing application state elsewhere.
 - Preserve the contracts described in [`CLAUDE.md`](./CLAUDE.md).
 - When changing a skill, update the relevant planning or design docs if behavior changes materially.
-- Treat generated files in `docs/` as part of the product, not disposable artifacts.
+- All household data lives in `data/` (gitignored). Sanitized examples go in `samples/`.
 
 ### Suggested Review Checklist
 
