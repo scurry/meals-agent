@@ -1,101 +1,58 @@
 ---
 name: meal-setup
-description: Use when initializing the Meal OS project for the first time. Triggered by "/meal-setup" or "set up meal OS" or when any other meal skill fails because docs/ directories or canonical-ingredients.yaml are missing.
+description: Initialize Meal OS by creating the data/ directories, writing data/config.yaml from a short interview (diet, excluded ingredients, grocery stores), and seeding data/canonical-ingredients.yaml. Use this skill on "/meal-setup", "set up meal OS", or a first-time Meal OS run, and whenever another meal skill stops because data/config.yaml or data/canonical-ingredients.yaml is missing. Also use it when the user wants to reset or change household preferences such as diet, stores, or excluded ingredients from scratch.
 ---
 
 # /meal-setup — Project Initialization
 
-Create the Meal OS directory structure, seed `data/config.yaml` with household preferences, and seed `data/canonical-ingredients.yaml` with the core ingredient set.
+Create the Meal OS `data/` directory structure, write `data/config.yaml` with household preferences, and seed `data/canonical-ingredients.yaml` with the core ingredient set. Everything under `data/` is gitignored household data, so this skill never touches tracked files.
 
 **Announce at start:** "Setting up Meal OS project..."
 
-## Step 1: Check Current State
+## Step 1: Check current state
 
-Check what already exists to avoid overwriting:
+Check what already exists so nothing is overwritten by accident:
 
 ```bash
-ls data/ 2>/dev/null && echo "data exists" || echo "data missing"
+ls -d data 2>/dev/null && echo "data exists" || echo "data missing"
 ls data/config.yaml 2>/dev/null && echo "config exists" || echo "config missing"
-ls data/canonical-ingredients.yaml 2>/dev/null && echo "yaml exists" || echo "yaml missing"
+ls data/canonical-ingredients.yaml 2>/dev/null && echo "canonical exists" || echo "canonical missing"
 ```
 
-Report findings to the user before proceeding.
+Report the findings to the user before proceeding.
 
-## Step 2: Create Directory Structure
-
-Run:
+## Step 2: Create the directory structure
 
 ```bash
-mkdir -p data/recipes data/flyers data/meal-plans data/shopping-lists data/receipts/images/processed samples/flyers samples/meal-plans samples/shopping-lists samples/receipts
+mkdir -p data/recipes data/flyers data/meal-plans data/shopping-lists data/receipts/images/processed
 ```
 
-- `data/recipes/` holds family recipes (local household data, gitignored)
-- `data/` directories are gitignored (local household data)
-- `samples/` directories hold sanitized examples safe to commit
+`CLAUDE.md` and `samples/` are tracked in git and ship with the repo, so this skill does not create them. If `CLAUDE.md` is missing, tell the user to restore it with `git checkout -- CLAUDE.md` rather than writing a new one.
 
-## Step 3: Create CLAUDE.md
+## Step 3: Create data/config.yaml
 
-**If `CLAUDE.md` already exists at repo root:** Skip this step — the user may have customized it.
+**If the file already exists:** ask "data/config.yaml already exists. Overwrite (loses your customizations), or skip?" On skip, go to Step 4.
 
-If it does not exist, write `CLAUDE.md` at the project root:
+Otherwise ask these questions together in one message. If the user says "use defaults", use the defaults shown.
 
-```markdown
-# Meal OS
-
-Personal meal planning system for a family.
-
-## Household Configuration
-
-User-specific constraints (diet, excluded ingredients, stores, thresholds) live in `data/config.yaml`.
-All skills read this file at startup. See `samples/config.sample.yaml` for the format and defaults.
-
-If `data/config.yaml` is missing, run `/meal-setup` to create it.
-
-## Directory Structure
-
-### data/ — local household data (gitignored)
-- data/config.yaml — household preferences (diet, stores, thresholds)
-- data/recipes/ — one markdown file per recipe (from /meal-add)
-- data/canonical-ingredients.yaml — authoritative ingredient normalization reference
-- data/flyers/ — parsed weekly store flyers (from /meal-flyer)
-- data/meal-plans/ — weekly meal plans (from /meal-plan)
-- data/shopping-lists/ — aisle-grouped shopping lists (from /meal-plan)
-- data/receipts/ — receipt images, price history ledger, and OCR aliases (from /meal-receipt)
-
-### samples/ — sanitized examples (tracked in git)
-- samples/flyers/, samples/meal-plans/, samples/shopping-lists/, samples/receipts/
-
-## Skills
-- /meal-add — recipe intake and normalization
-- /meal-flyer — store flyer parsing + loss leader detection
-- /meal-plan — weekly meal planning + shopping list generation
-- /meal-receipt — receipt OCR, price tracking, and alias learning
-```
-
-## Step 4: Create config.yaml
-
-**If the file already exists:** Ask — "data/config.yaml already exists. Overwrite with defaults (loses your customizations), or skip?"
-
-If skip, go to Step 5.
-
-If overwrite or creating new, ask the user these questions (use defaults if they say "use defaults"):
 1. "What diet style? (e.g., mediterranean, whole30, paleo, keto, vegetarian, none)" — default: `mediterranean`
 2. "Any ingredients to always exclude? (e.g., tuna, shellfish)" — default: none
-3. "What grocery stores do you shop at?" — default: none (user must provide at least one)
+3. "Which grocery stores do you shop at?" — no default. At least one store is needed because /meal-flyer and /meal-plan match flyers to these names, so ask again if the user gives none.
 
-Write `data/config.yaml` using the user's answers:
+Write `data/config.yaml` with the answers. See `samples/config.sample.yaml` for the commented reference version.
 
 ```yaml
 # Meal OS — Household Configuration
 # Edit this file to customize your meal planning preferences.
 
-diet: [user's diet choice]
+diet: mediterranean
 
 excluded_ingredients:
-  - [user's excluded items, or omit section if none]
+  - tuna
 
 stores:
-  - [user's stores]
+  - Market Basket
+  - Hannaford's
 
 rotation_target:
   min: 12
@@ -107,172 +64,39 @@ ingredient_thresholds:
   too_complex: 35
 ```
 
-## Step 5: Create canonical-ingredients.yaml
+If there are no excluded ingredients, write `excluded_ingredients: []` rather than omitting the key, so the other skills always find a list to read.
 
-**If the file already exists:** Ask — "canonical-ingredients.yaml already exists. Overwrite with defaults (loses any custom entries), or skip?"
+## Step 4: Seed data/canonical-ingredients.yaml
 
-If skip, go to Step 6.
+**If the file already exists:** ask "canonical-ingredients.yaml already exists. Overwrite with defaults (loses any custom entries), or skip?" On skip, go to Step 5.
 
-If overwrite or creating new, write `data/canonical-ingredients.yaml`:
+Otherwise copy the seed file bundled with this skill:
 
-```yaml
-# Meal OS — Canonical Ingredient Reference
-# Each entry: display_name, aisle, pantry_staple flag
-# snake_case IDs are used in recipe files and flyer mappings.
-
-proteins:
-  chicken_thigh:
-    display_name: Chicken Thighs
-    aisle: Meat & Seafood
-    pantry_staple: false
-  salmon:
-    display_name: Salmon
-    aisle: Meat & Seafood
-    pantry_staple: false
-  shrimp:
-    display_name: Shrimp
-    aisle: Meat & Seafood
-    pantry_staple: false
-  chickpea:
-    display_name: Chickpeas (canned)
-    aisle: Canned & Dry Goods
-    pantry_staple: false
-  lentil:
-    display_name: Lentils
-    aisle: Canned & Dry Goods
-    pantry_staple: true
-  egg:
-    display_name: Eggs
-    aisle: Dairy & Eggs
-    pantry_staple: false
-  greek_yogurt:
-    display_name: Greek Yogurt
-    aisle: Dairy & Eggs
-    pantry_staple: false
-  white_bean:
-    display_name: White Beans (canned)
-    aisle: Canned & Dry Goods
-    pantry_staple: false
-
-vegetables:
-  zucchini:
-    display_name: Zucchini
-    aisle: Produce
-    pantry_staple: false
-  bell_pepper:
-    display_name: Bell Peppers
-    aisle: Produce
-    pantry_staple: false
-  cherry_tomato:
-    display_name: Cherry Tomatoes
-    aisle: Produce
-    pantry_staple: false
-  cucumber:
-    display_name: Cucumbers
-    aisle: Produce
-    pantry_staple: false
-  spinach:
-    display_name: Spinach / Baby Spinach
-    aisle: Produce
-    pantry_staple: false
-  kale:
-    display_name: Kale
-    aisle: Produce
-    pantry_staple: false
-  green_bean:
-    display_name: Green Beans
-    aisle: Produce
-    pantry_staple: false
-  eggplant:
-    display_name: Eggplant
-    aisle: Produce
-    pantry_staple: false
-  potato:
-    display_name: Potatoes
-    aisle: Produce
-    pantry_staple: false
-  avocado:
-    display_name: Avocado
-    aisle: Produce
-    pantry_staple: false
-
-flavor_base:
-  garlic:
-    display_name: Garlic
-    aisle: Produce
-    pantry_staple: true
-  lemon:
-    display_name: Lemons
-    aisle: Produce
-    pantry_staple: false
-  red_onion:
-    display_name: Red Onion
-    aisle: Produce
-    pantry_staple: true
-  olive_oil:
-    display_name: Olive Oil
-    aisle: Pantry
-    pantry_staple: true
-
-herbs_and_extras:
-  feta:
-    display_name: Feta Cheese
-    aisle: Dairy & Eggs
-    pantry_staple: false
-  parsley:
-    display_name: Fresh Parsley
-    aisle: Produce
-    pantry_staple: false
-  oregano:
-    display_name: Dried Oregano
-    aisle: Pantry
-    pantry_staple: true
-  kalamata_olive:
-    display_name: Kalamata Olives
-    aisle: Canned & Dry Goods
-    pantry_staple: false
-
-grains:
-  farro:
-    display_name: Farro
-    aisle: Grains & Pasta
-    pantry_staple: true
-  quinoa:
-    display_name: Quinoa
-    aisle: Grains & Pasta
-    pantry_staple: true
-  whole_wheat_pasta:
-    display_name: Whole Wheat Pasta
-    aisle: Grains & Pasta
-    pantry_staple: true
-  pita:
-    display_name: Pita Bread
-    aisle: Grains & Pasta
-    pantry_staple: false
+```bash
+cp .claude/skills/meal-setup/assets/canonical-ingredients.yaml data/canonical-ingredients.yaml
 ```
 
-## Step 6: Confirm
+The seed is a Mediterranean core set of 30 ingredients, grouped by category, each with a `display_name`, an `aisle`, and a `pantry_staple` flag. If the user chose a different diet, tell them the seed is Mediterranean-oriented and that they can edit `data/canonical-ingredients.yaml` to fit their rotation. The other skills treat this file as a read-only, curated list, so it should hold only the ingredients the household cooks with regularly.
 
-Output:
+## Step 5: Confirm
 
 ```
 Meal OS setup complete!
 
-  CLAUDE.md: [created / skipped — already exists]
-  Directories created:
-  - data/recipes/         ← add recipes with /meal-add (local, gitignored)
-  - data/flyers/          ← parsed flyers from /meal-flyer (local, gitignored)
-  - data/meal-plans/      ← generated by /meal-plan (local, gitignored)
-  - data/shopping-lists/  ← generated by /meal-plan (local, gitignored)
-  - data/receipts/        ← receipt OCR and price tracking with /meal-receipt (local, gitignored)
-  - samples/              ← sanitized examples (tracked in git)
+  Directories:
+  - data/recipes/         ← add recipes with /meal-add
+  - data/flyers/          ← parsed flyers from /meal-flyer
+  - data/meal-plans/      ← generated by /meal-plan
+  - data/shopping-lists/  ← generated by /meal-plan
+  - data/receipts/        ← receipt OCR and price tracking with /meal-receipt
+  (all local and gitignored)
 
   config.yaml: [created / skipped — already exists]
     Diet: [diet]
     Excluded: [list or "none"]
     Stores: [list]
 
-  canonical-ingredients.yaml: [created with N ingredients / skipped — already exists]
+  canonical-ingredients.yaml: [created with 30 ingredients / skipped — already exists]
 
 Next steps:
   1. Run /meal-add to add your first recipe

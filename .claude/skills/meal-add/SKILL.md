@@ -1,11 +1,9 @@
 ---
 name: meal-add
-description: Use when adding a new recipe to the Meal OS system. Triggered by "/meal-add" or "add a recipe".
+description: Add a recipe to the Meal OS rotation by parsing pasted recipe text, mapping its ingredients to canonical IDs, checking it against household diet and excluded ingredients, and saving it as a markdown file in data/recipes/. Use this skill on "/meal-add", "add a recipe", "save this recipe", or whenever the user pastes a recipe (or a recipe URL's text) and wants to keep it for meal planning, even if they don't say "Meal OS".
 ---
 
 # /meal-add — Recipe Intake
-
-> **Naming note:** Skills in this family use `meal-*` (noun-first) rather than the verb-first convention. This is intentional: the `meal-` prefix groups all Meal OS slash commands together in discovery and matches how users type them (`/meal-add`, `/meal-flyer`, etc.).
 
 Add a recipe to the Meal OS rotation by pasting recipe text from any website.
 
@@ -28,7 +26,7 @@ Read `data/config.yaml` to get the user's diet, excluded ingredients, and thresh
 "data/config.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-add."
 
 ### 2b. Canonical Ingredients
-Read `data/canonical-ingredients.yaml` from the project root. This is a **read-only** reference of core rotation ingredients — do NOT add new entries to this file. It defines the stable set of ingredients the family regularly uses.
+Read `data/canonical-ingredients.yaml`. This is a **read-only**, curated list of the ingredients the family cooks with regularly. Do not add entries to it: one-off recipe ingredients would pollute the list that /meal-flyer and /meal-plan rely on for sale matching and ingredient overlap.
 
 **If the file does not exist:** Stop and tell the user:
 "data/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-add."
@@ -69,8 +67,7 @@ For each ingredient in the recipe:
    - "1 cup baby spinach" → `spinach`
 
 2. **Non-canonical ingredients** — if an ingredient is not in canonical-ingredients.yaml:
-   - **Do NOT modify canonical-ingredients.yaml** — it is a read-only reference of core rotation ingredients.
-   - Instead, list these as `extra_ingredients` in the recipe frontmatter. Use a human-readable name (not a snake_case ID). Include the quantity from the recipe.
+   - List these as `extra_ingredients` in the recipe frontmatter. Use a human-readable name (not a snake_case ID). Include the quantity from the recipe.
    - These will flow through to shopping lists directly from the recipe's `## Ingredients` section.
    - Skip trivial items (water, salt, pepper, cooking spray) — don't list these as extras.
 
@@ -178,8 +175,8 @@ date_added: [YYYY-MM-DD]
 ### Frontmatter field rules:
 - `canonical_ingredients` — list only IDs that exist in canonical-ingredients.yaml, sorted alphabetically
 - `extra_ingredients` — list non-canonical ingredients by human-readable name (these flow to the shopping list from the Ingredients section). Omit trivial pantry basics (water, salt, pepper, cooking spray). If empty, omit the field entirely.
-- `tags` — always include the `diet` value from `data/config.yaml` (e.g., `mediterranean`). Add relevant tags: `one-pan`, `sheet-pan`, `weeknight`, `salad`, `soup`, `bowl`, `batch-prep`, `quick` (≤30 min total), `slow` (>60 min total)
-- `rating` — leave blank (user fills in manually after cooking)
+- `tags` — include the `diet` value from `data/config.yaml` (e.g., `mediterranean`) unless it is `none`. Add relevant tags: `one-pan`, `sheet-pan`, `weeknight`, `salad`, `soup`, `bowl`, `batch-prep`, `quick` (≤30 min total), `slow` (>60 min total)
+- `rating` — leave blank. The user fills it in (1-5) after cooking; /meal-plan scores recipes from this field.
 - `date_added` — today's date in YYYY-MM-DD format
 
 ## Step 9: Confirm
@@ -197,4 +194,5 @@ Recipe saved: data/recipes/<slug>.md
   Warnings: [any warnings, or "none"]
 
 Review the file to verify ingredient mappings are correct.
+After cooking, set `rating:` (1-5) in the frontmatter so /meal-plan can use it.
 ```
