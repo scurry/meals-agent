@@ -176,6 +176,8 @@ This is a docs-first automation repo, not a conventional application. Changes us
 - [`meal-receipt`](./.claude/skills/meal-receipt/SKILL.md): OCR receipts and maintain price history
 - [`meal-plan`](./.claude/skills/meal-plan/SKILL.md): generate plans and shopping lists
 
+Skills follow the [Agent Skills specification](https://agentskills.io/specification). They are named `meal-*` (noun-first) rather than verb-first on purpose: the shared prefix groups the Meal OS commands together and matches how they are typed (`/meal-add`, `/meal-flyer`, ...). Bundled files a skill needs, such as the canonical ingredient seed in `meal-setup/assets/`, live beside its `SKILL.md`.
+
 ### Development Guidelines
 
 - Keep data human-readable and Git-friendly.

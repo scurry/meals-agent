@@ -1,6 +1,6 @@
 ---
 name: meal-receipt
-description: Use when processing grocery receipt images for the Meal OS system. Triggered by "/meal-receipt" or "process receipts" or "scan receipts".
+description: Read grocery receipt photos, extract line-item prices, map cryptic receipt abbreviations to canonical ingredients (learning aliases from user corrections), and append them to the Meal OS price history ledger used for cost estimates and loss-leader detection. Use this skill on "/meal-receipt", "process receipts", "scan receipts", or whenever the user shares a photo of a grocery receipt or wants to log what they paid at the store.
 ---
 
 # /meal-receipt — Receipt OCR & Price Tracker
@@ -36,6 +36,8 @@ If no images are found or provided, say: "No receipt images found. Drop photos i
 Read these files in parallel:
 - `data/canonical-ingredients.yaml` — for matching items to canonical IDs
 - `data/receipts/aliases.yaml` — for learned abbreviation mappings (if file exists)
+- `data/receipts/price-history.yaml` — to check for duplicates and compare prices (if file exists)
+- `data/config.yaml` — for store names; record the store exactly as config spells it so ledger entries match flyers
 
 **If canonical-ingredients.yaml does not exist:** Stop and tell the user:
 "data/canonical-ingredients.yaml is missing. Run /meal-setup first to initialize the project, then re-run /meal-receipt."
@@ -64,6 +66,8 @@ Extract from each receipt:
 - Per-item: "$3.99" → $3.99/each
 
 If store or date cannot be determined from the receipt, ask the user.
+
+**Duplicate check:** if the ledger already has entries with the same store, date, and receipt set ID, this receipt was probably logged before. Ask "This receipt looks already processed ([store], [date]). Skip it (recommended), or process again anyway?" Offer skip first: a duplicate silently doubles those prices' weight in every average, so re-processing should be a deliberate choice. If the user skips, still move the set's images to `processed/` (Step 8) so the same question doesn't come up on the next run.
 
 ## Step 4: Match Items to Canonical Ingredients
 
@@ -101,7 +105,7 @@ Confirm? (yes / fix [#] [canonical_id] / skip [#])
 ```
 
 ### User corrections:
-- **yes** — save all matched items to the price ledger
+- **yes** — save all matched items to the price ledger, plus any unmatched food items the user didn't skip (logged under a short lowercase name such as `sourdough bread`, so their prices are still tracked)
 - **fix 6 pasta** — changes item 6's mapping to `pasta`; saves the abbreviation → canonical_id pair to `data/receipts/aliases.yaml`
 - **skip 5** — marks item as non-food or irrelevant, excluded from ledger
 - Allow multiple corrections before final **yes**
@@ -136,11 +140,10 @@ olive_oil:
 ```
 
 ### Rules:
-- **Append-only** — never overwrite or remove previous entries
+- **Append-only** — add new entries; never change or remove existing ones, because the averages other skills compute depend on the full history
 - Organize by canonical ID (or human-readable name for non-canonical items)
-- Entries sorted by date descending within each ID
-- If the file doesn't exist yet, create it
-- If the file exists, read it first and append new entries
+- Within each ID, insert new entries so the list stays sorted by date, newest first
+- If the file doesn't exist yet, create it; if it exists, read it first and merge new entries in
 
 ## Step 7: Update Aliases
 
@@ -167,7 +170,7 @@ Write any new alias mappings (from user corrections or high-confidence matches) 
 
 ## Step 8: Move Processed Images
 
-After successful processing, move all images in the receipt set from `data/receipts/images/` to `data/receipts/images/processed/` to prevent re-processing while preserving originals.
+After successful processing, move the set's images from `data/receipts/images/` to `data/receipts/images/processed/` so they aren't processed again, keeping the originals. Leave images that the user passed directly from elsewhere where they are.
 
 ## Step 9: Confirm
 

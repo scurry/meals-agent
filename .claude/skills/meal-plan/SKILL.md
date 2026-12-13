@@ -1,6 +1,6 @@
 ---
 name: meal-plan
-description: Use when generating a weekly meal plan for the Meal OS system. Triggered by "/meal-plan" or "plan meals this week" or "weekly meal plan".
+description: Build a weekly Meal OS meal plan and an aisle-grouped shopping list by scoring saved recipes on family rating, current store sales and loss leaders, shared ingredients, cost, and recent repetition. Use this skill on "/meal-plan", "plan meals this week", "weekly meal plan", "what should we eat this week", or "make a grocery list for the week", including requests with options like a meal count, a protein to skip, or a recipe to include.
 ---
 
 # /meal-plan — Weekly Meal Planner
@@ -25,24 +25,28 @@ The user may provide optional constraints along with the command:
 - **Skip ingredient/protein:** "skip salmon", "no shrimp this week" → exclude recipes with that protein
 - **Meal count:** "only 4 meals", "plan 3 meals" → change from default of 5
 - **Force-include:** "include lemon-garlic chicken" → force a specific recipe into the plan
+- **Meal types:** "3 dinners and 2 breakfasts", "breakfasts only" → limit or split the plan by meal type
 - **Other:** any other preferences stated by the user
 
 If no constraints are given, use defaults: 5 meals, no exclusions.
+
+**Which recipes count as meals:** breakfast, lunch, and dinner recipes are all eligible — the household plans more than dinners. Recipes tagged `dessert` or `snack` are not meals, so leave them out of the pool unless the user asks for them or force-includes one. When the plan mixes meal types, label each meal with its type (from tags such as `breakfast`; untagged recipes are mains) in the preview and the plan file.
 
 ## Step 2: Read All Inputs
 
 Read these files in parallel:
 
 ### 2a. Recipes
-Read all `data/recipes/*.md` files using Glob to find them, then Read each one.
+Read every `data/recipes/*.md` file (Glob, then Read each one). Only top-level files count: subfolders such as `data/recipes/archive/` hold retired or raw source files and are not part of the rotation.
 
 For each recipe, parse the YAML frontmatter to extract:
 - `name`
 - `protein`
 - `canonical_ingredients` (list)
-- `rating` (may be blank)
+- `rating` (may be blank — if so, use the `**Score:**` value from the `## Ratings` section when it has a number, since users often fill in only that)
 - `total_time`
 - `tags`
+- `warnings` (e.g., `contains-tuna`, `non-mediterranean`)
 
 **If 0 recipes exist:** Stop and tell the user: "No recipes found in data/recipes/. Run /meal-add to add recipes first."
 
@@ -53,9 +57,8 @@ Read `data/flyers/*.md` files. Use the filename date to determine recency.
 
 **Current flyers:** files with a date within the last 7 days (based on today's date vs. filename date YYYY-MM-DD).
 
-- If current flyers exist for both stores, use both
-- If only one store has a current flyer, use it
-- If no current flyers exist, warn: "No current flyer data found (last flyer is from [date]). Proceeding without sale prices — on-sale bonuses will not apply."
+- Use the most recent current flyer for each store in config; stores without one simply contribute no sale data
+- If no current flyers exist at all, warn: "No current flyer data found (last flyer is from [date]). Proceeding without sale prices — on-sale bonuses will not apply."
 
 For each current flyer, parse:
 - The "Core Ingredients On Sale This Week" section to get canonical IDs and prices
@@ -63,7 +66,7 @@ For each current flyer, parse:
 - The "Likely Loss Leaders" section to get canonical IDs flagged as loss leaders (these get a higher scoring bonus than regular on-sale items)
 
 ### 2c. Recent Plans
-Read the most recent `data/meal-plans/*.md` file (by filename date — use the single most recent file regardless of age).
+Read the most recent `data/meal-plans/*.md` file dated **before today** (by filename date — the single most recent, regardless of age). A plan dated today is the one this run may replace, not last week's meals, so don't use it for the repetition penalty.
 
 Extract the list of meal names from the "Selected Meals" section. These meals get a repetition penalty.
 
@@ -74,7 +77,7 @@ If no plan files exist at all, no repetition penalty applies.
 ### 2d. Household Config
 Read `data/config.yaml` for:
 - `stores` list (for flyer matching and sale annotations)
-- `excluded_ingredients` (filter recipes before scoring)
+- `excluded_ingredients` (drop recipes containing these before scoring, including ones /meal-add saved with a `contains-…` warning, unless the user force-includes them)
 - `ingredient_thresholds` (for shopping list count checks)
 - `rotation_target` (for rotation tightness warnings)
 
@@ -92,9 +95,9 @@ Read `data/canonical-ingredients.yaml` for:
 ### 2f. Price History
 Read `data/receipts/price-history.yaml` if it exists.
 
-For each canonical ingredient, compute the average price from all ledger entries. Use these averages to estimate recipe costs when no cost data exists in the recipe's Ratings section.
+For each canonical ingredient, compute the average price from all ledger entries that share a unit. These averages feed the cost estimate described in Step 5.
 
-If the file doesn't exist, skip — cost estimates will only use recipe Ratings data (if any).
+If the file doesn't exist, skip it.
 
 ## Step 3: Score Recipes
 
@@ -104,8 +107,8 @@ Apply the scoring formula to each recipe. Use these **explicit weights**:
 
 | Factor | Computation | Weight |
 |--------|------------|--------|
-| **Family rating** | Use `rating` field value (1-5 scale). If blank/unrated, use **3.5** (3.0 base + 0.5 new-recipe bonus to encourage trying new recipes during Phase 1 discovery). | Direct value |
-| **On-sale bonus** | +1.0 for each canonical ingredient that appears in a current flyer's "Core Ingredients On Sale" section. If the same ingredient is on sale at both stores, count the bonus once (use the cheaper price for the shopping list). | +1.0 per on-sale ingredient |
+| **Family rating** | Use `rating` field value (1-5 scale). If unrated, use **3.5** (3.0 base + 0.5 new-recipe bonus, so new recipes get tried and rated). | Direct value |
+| **On-sale bonus** | +1.0 for each canonical ingredient that appears in a current flyer's "Core Ingredients On Sale" section. If the same ingredient is on sale at more than one store, count the bonus once (use the cheaper price for the shopping list). | +1.0 per on-sale ingredient |
 | **Loss leader bonus** | +2.0 for each canonical ingredient that appears in a current flyer's "Likely Loss Leaders" section. If an ingredient is both on-sale and a loss leader, use +2.0 (not both bonuses stacked). | +2.0 per loss-leader ingredient (replaces on-sale bonus for that ingredient) |
 | **Prep burden** | If `total_time` > 45 min (or if total_time is blank, estimate from instructions length), flag as high-effort. | Tracked, applied later |
 | **Cost estimate** | If the recipe has an estimated cost in Ratings > $15 for 4 servings, apply penalty. If no cost data, skip this factor. | -0.5 if expensive |
@@ -142,7 +145,7 @@ Show the proposed plan before writing any files:
 Proposed meal plan — Week of YYYY-MM-DD
 
   Meals (N):
-  1. [Recipe Name]  [score: X.X]  [⏱ XX min]  [⚠ non-mediterranean if flagged]
+  1. [Recipe Name]  [score: X.X]  [⏱ XX min]  [⚠ recipe warnings, if any]
      On-sale ingredients: [canonical_id — $X.XX @ Store, ...]  or  none
      Loss leader ingredients: [canonical_id — $X.XX @ Store, ...]  or  none
   2. [Recipe Name]  ...
@@ -167,7 +170,9 @@ Confirm this plan? (yes / swap [#] for [recipe name] / change to [N] meals / can
 
 Ensure directories exist: run `mkdir -p data/meal-plans data/shopping-lists` via Bash before writing.
 
-Write to `data/meal-plans/YYYY-MM-DD-plan.md` (using today's date):
+Write to `data/meal-plans/YYYY-MM-DD-plan.md` (using today's date).
+
+If that file or `data/shopping-lists/YYYY-MM-DD-list.md` already exists, ask: "A plan for [date] already exists. Save this one as [date]-plan-2.md (recommended), overwrite, or cancel?" (name the list to match). A same-day plan is often a deliberate re-run, but the old one may hold notes the user wants, so the non-destructive choice comes first.
 
 ```markdown
 ---
@@ -218,7 +223,14 @@ store_flyers:
 - Any selected meals are unrated (remind user to fill in ratings after cooking)
 - Rotation is tight (fewer than 8 recipes total in data/recipes/)
 - Ingredient count exceeds threshold (check after generating shopping list)
-- Cost estimates are rough — only include them when a recipe's `Ratings` section has an actual cost entry. If no cost data exists for a meal, omit the estimate rather than guessing. Add a note in the Warnings section: "Cost estimates incomplete — fill in recipe ratings after cooking."
+- Cost estimates are incomplete (see below)
+
+### Cost estimates
+
+Use the best source available for each meal, and say which one in "Estimated cost":
+1. The `**Estimated cost:**` the user recorded in the recipe's `## Ratings` section
+2. Otherwise, an estimate from receipt history — label it "(from receipt history)". Ledger prices are rates (per lb, per dozen, per package), not costs, so for each main ingredient multiply its average rate by the amount the recipe uses, after converting to the same unit: 3 lb chicken at $1.17/lb is $3.51, not $1.17. A per-package price counts only when the package size is known (from the ledger's unit or notes, e.g. `/25 oz`). If any main ingredient has no rate, or its rate can't be converted to the recipe's amount, skip this method for that meal rather than adding up whatever rates are available
+3. Otherwise, omit the estimate rather than guessing, and add to Warnings: "Cost estimates incomplete — record costs in recipe ratings after cooking."
 
 ## Step 6: Generate Shopping List
 
@@ -228,7 +240,7 @@ Write to `data/shopping-lists/YYYY-MM-DD-list.md` (using today's date):
 
 For each selected meal's recipe:
 1. Read the full `## Ingredients` section
-2. For each ingredient, look up the canonical ID
+2. For each ingredient, look up the canonical ID. Ingredients listed under `extra_ingredients` have no canonical entry: keep their recipe wording and assign the aisle by judgment
 3. Sum quantities across meals where the same canonical ingredient appears — but only when units are compatible:
    - **Same unit:** sum directly ("1 lb" + "1.5 lb" = "2.5 lb", "2 cloves" + "3 cloves" = "5 cloves")
    - **Convertible units:** convert to a common unit before summing ("1 cup" + "2 tbsp" → convert to tbsp: 16 + 2 = 18 tbsp ≈ "1 cup + 2 tbsp")
@@ -244,6 +256,9 @@ For each selected meal's recipe:
 4. **Canned & Dry Goods**
 5. **Grains & Pasta**
 6. **Pantry** (oils, spices, etc.)
+7. **Other** (bakery, frozen, anything that fits nowhere above)
+
+Omit empty aisle groups.
 
 ### Shopping list format:
 
@@ -286,7 +301,7 @@ Read `ingredient_thresholds` from `data/config.yaml`:
 
 ### Sale annotations:
 - For each ingredient on sale in a current flyer, bold the price and store name
-- If on sale at both stores, show the cheaper one: "**$X.XX/unit @ [Store A]** (also $Y.YY/unit @ [Store B])"
+- If on sale at more than one store, show the cheapest: "**$X.XX/unit @ [Store A]** (also $Y.YY/unit @ [Store B])"
 
 ## Step 7: Confirm
 
