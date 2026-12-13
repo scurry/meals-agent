@@ -31,7 +31,7 @@ mkdir -p data/recipes data/flyers data/meal-plans data/shopping-lists data/recei
 
 ## Step 3: Create data/config.yaml
 
-**If the file already exists:** ask "data/config.yaml already exists. Overwrite (loses your customizations), or skip?" On skip, go to Step 4.
+**If the file already exists:** ask "data/config.yaml already exists. Skip (keep it), or overwrite (loses your customizations)?" On skip, go to Step 4.
 
 Otherwise ask these questions together in one message. If the user says "use defaults", use the defaults shown.
 
@@ -68,7 +68,7 @@ If there are no excluded ingredients, write `excluded_ingredients: []` rather th
 
 ## Step 4: Seed data/canonical-ingredients.yaml
 
-**If the file already exists:** ask "canonical-ingredients.yaml already exists. Overwrite with defaults (loses any custom entries), or skip?" On skip, go to Step 5.
+**If the file already exists:** ask "canonical-ingredients.yaml already exists. Skip (keep it), or overwrite with defaults (loses any custom entries)?" On skip, go to Step 5.
 
 Otherwise copy the seed file bundled with this skill:
 

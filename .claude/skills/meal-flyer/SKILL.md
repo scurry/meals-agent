@@ -143,7 +143,7 @@ Generate filename: `data/flyers/YYYY-MM-DD-<store-slug>.md`
 - Store slug: the store name from config, lowercased, with spaces as hyphens and punctuation removed (e.g., "Market Basket" → `market-basket`, "Hannaford's" → `hannafords`)
 - Example: `data/flyers/2026-03-22-market-basket.md`
 
-If the file already exists, ask: "A flyer for [store] on [date] already exists. Overwrite, save as [date]-[store]-2.md, or cancel?"
+If the file already exists, ask: "A flyer for [store] on [date] already exists. Save as [date]-[store]-2.md (recommended), overwrite, or cancel?" List the non-destructive choice first, so a quick "yes" or first-option answer never destroys data.
 
 ## Step 10: Write the Flyer File
 

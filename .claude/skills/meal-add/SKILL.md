@@ -40,7 +40,7 @@ Extract from the pasted text:
 - **Servings** — number of servings (default to 4 if not stated)
 - **Prep time, cook time, total time** — extract if present. Format as "X min" or "X hr Y min".
 - **Ingredients list** — each ingredient with quantity, unit, and description
-- **Instructions** — numbered steps, simplified and cleaned
+- **Instructions** — numbered steps, cleaned of clutter but with the cooking detail intact: keep temperatures, times, pan sizes, doneness cues ("until golden", "165°F"), and quantities named in the steps. Tighten wording, but never drop a detail someone needs at the stove
 
 **Minimal recipe handling:**
 If the pasted text contains only an ingredient list with no instructions (or instructions that are a single vague sentence like "cook and serve"):
@@ -123,7 +123,7 @@ Generate a filename slug from the recipe name:
 - Example: "Lemon-Garlic Chicken with Green Beans" → `lemon-garlic-chicken-with-green-beans`
 
 Check if `data/recipes/<slug>.md` already exists:
-- If it exists, **warn the user**: "A recipe with this name already exists at data/recipes/<slug>.md. Overwrite (will lose any existing ratings), rename, or cancel?"
+- If it exists, **warn the user**: "A recipe with this name already exists at data/recipes/<slug>.md. Rename (recommended), overwrite (will lose any existing ratings), or cancel?"
 - **Never silently overwrite** — ratings data in the existing file could be lost.
 
 ## Step 8: Write the Recipe File
@@ -175,7 +175,7 @@ date_added: [YYYY-MM-DD]
 ### Frontmatter field rules:
 - `canonical_ingredients` — list only IDs that exist in canonical-ingredients.yaml, sorted alphabetically
 - `extra_ingredients` — list non-canonical ingredients by human-readable name (these flow to the shopping list from the Ingredients section). Omit trivial pantry basics (water, salt, pepper, cooking spray). If empty, omit the field entirely.
-- `tags` — include the `diet` value from `data/config.yaml` (e.g., `mediterranean`) unless it is `none`. Add relevant tags: `one-pan`, `sheet-pan`, `weeknight`, `salad`, `soup`, `bowl`, `batch-prep`, `quick` (≤30 min total), `slow` (>60 min total)
+- `tags` — include the `diet` value from `data/config.yaml` (e.g., `mediterranean`) unless it is `none`. Add a meal-type tag when the recipe isn't a main: `breakfast`, `lunch`, `dessert`, `snack`, or `side` (/meal-plan plans breakfasts, lunches, and dinners and skips desserts and snacks). Add relevant tags: `one-pan`, `sheet-pan`, `weeknight`, `salad`, `soup`, `bowl`, `batch-prep`, `quick` (≤30 min total), `slow` (>60 min total)
 - `rating` — leave blank. The user fills it in (1-5) after cooking; /meal-plan scores recipes from this field.
 - `date_added` — today's date in YYYY-MM-DD format
 

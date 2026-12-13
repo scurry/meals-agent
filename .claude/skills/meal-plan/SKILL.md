@@ -1,6 +1,6 @@
 ---
 name: meal-plan
-description: Build a weekly Meal OS dinner plan and an aisle-grouped shopping list by scoring saved recipes on family rating, current store sales and loss leaders, shared ingredients, cost, and recent repetition. Use this skill on "/meal-plan", "plan meals this week", "weekly meal plan", "what should we eat this week", or "make a grocery list for the week", including requests with options like a meal count, a protein to skip, or a recipe to include.
+description: Build a weekly Meal OS meal plan and an aisle-grouped shopping list by scoring saved recipes on family rating, current store sales and loss leaders, shared ingredients, cost, and recent repetition. Use this skill on "/meal-plan", "plan meals this week", "weekly meal plan", "what should we eat this week", or "make a grocery list for the week", including requests with options like a meal count, a protein to skip, or a recipe to include.
 ---
 
 # /meal-plan — Weekly Meal Planner
@@ -25,9 +25,12 @@ The user may provide optional constraints along with the command:
 - **Skip ingredient/protein:** "skip salmon", "no shrimp this week" → exclude recipes with that protein
 - **Meal count:** "only 4 meals", "plan 3 meals" → change from default of 5
 - **Force-include:** "include lemon-garlic chicken" → force a specific recipe into the plan
+- **Meal types:** "3 dinners and 2 breakfasts", "breakfasts only" → limit or split the plan by meal type
 - **Other:** any other preferences stated by the user
 
 If no constraints are given, use defaults: 5 meals, no exclusions.
+
+**Which recipes count as meals:** breakfast, lunch, and dinner recipes are all eligible — the household plans more than dinners. Recipes tagged `dessert` or `snack` are not meals, so leave them out of the pool unless the user asks for them or force-includes one. When the plan mixes meal types, label each meal with its type (from tags such as `breakfast`; untagged recipes are mains) in the preview and the plan file.
 
 ## Step 2: Read All Inputs
 
@@ -63,7 +66,7 @@ For each current flyer, parse:
 - The "Likely Loss Leaders" section to get canonical IDs flagged as loss leaders (these get a higher scoring bonus than regular on-sale items)
 
 ### 2c. Recent Plans
-Read the most recent `data/meal-plans/*.md` file (by filename date — use the single most recent file regardless of age).
+Read the most recent `data/meal-plans/*.md` file dated **before today** (by filename date — the single most recent, regardless of age). A plan dated today is the one this run may replace, not last week's meals, so don't use it for the repetition penalty.
 
 Extract the list of meal names from the "Selected Meals" section. These meals get a repetition penalty.
 
@@ -169,7 +172,7 @@ Ensure directories exist: run `mkdir -p data/meal-plans data/shopping-lists` via
 
 Write to `data/meal-plans/YYYY-MM-DD-plan.md` (using today's date).
 
-If that file or `data/shopping-lists/YYYY-MM-DD-list.md` already exists, ask: "A plan for [date] already exists. Overwrite, or cancel?" A same-day plan is often a deliberate re-run, but the old one may hold notes the user wants.
+If that file or `data/shopping-lists/YYYY-MM-DD-list.md` already exists, ask: "A plan for [date] already exists. Save this one as [date]-plan-2.md (recommended), overwrite, or cancel?" (name the list to match). A same-day plan is often a deliberate re-run, but the old one may hold notes the user wants, so the non-destructive choice comes first.
 
 ```markdown
 ---

@@ -67,7 +67,7 @@ Extract from each receipt:
 
 If store or date cannot be determined from the receipt, ask the user.
 
-**Duplicate check:** if the ledger already has entries with the same store, date, and receipt set ID, this receipt was probably logged before. Ask "This receipt looks already processed ([store], [date]). Process again anyway, or skip?" A duplicate silently doubles those prices' weight in every average.
+**Duplicate check:** if the ledger already has entries with the same store, date, and receipt set ID, this receipt was probably logged before. Ask "This receipt looks already processed ([store], [date]). Skip it (recommended), or process again anyway?" Offer skip first: a duplicate silently doubles those prices' weight in every average, so re-processing should be a deliberate choice. If the user skips, still move the set's images to `processed/` (Step 8) so the same question doesn't come up on the next run.
 
 ## Step 4: Match Items to Canonical Ingredients
 
