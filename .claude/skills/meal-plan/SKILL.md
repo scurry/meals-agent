@@ -229,7 +229,7 @@ store_flyers:
 
 Use the best source available for each meal, and say which one in "Estimated cost":
 1. The `**Estimated cost:**` the user recorded in the recipe's `## Ratings` section
-2. Otherwise, a sum of price-history averages for the recipe's ingredients, when the ledger covers its main ingredients — label it "(from receipt history)"
+2. Otherwise, an estimate from receipt history — label it "(from receipt history)". Ledger prices are rates (per lb, per dozen, per package), not costs, so for each main ingredient multiply its average rate by the amount the recipe uses, after converting to the same unit: 3 lb chicken at $1.17/lb is $3.51, not $1.17. A per-package price counts only when the package size is known (from the ledger's unit or notes, e.g. `/25 oz`). If any main ingredient has no rate, or its rate can't be converted to the recipe's amount, skip this method for that meal rather than adding up whatever rates are available
 3. Otherwise, omit the estimate rather than guessing, and add to Warnings: "Cost estimates incomplete — record costs in recipe ratings after cooking."
 
 ## Step 6: Generate Shopping List
