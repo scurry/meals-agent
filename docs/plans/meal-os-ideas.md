@@ -12,8 +12,8 @@
 6. **[DECIDED]** Personal use only — not a product or business
 7. **[DECIDED]** No tuna (family preference)
 8. **[DECIDED]** Recipe manager: **Mealie** (self-hosted), not Paprika — Mealie handles recipes, meal planning, shopping lists, and exposes an API
-9. **[DECIDED]** Database strategy: **Postgres first**, time series extension later for price history, pgvector later for fuzzy matching — one DB, not three
-10. **[DECIDED]** Architecture: Mealie = system of record + UI; custom layer = intelligence/optimization only
+9. **[DECIDED, revised 2026-12-13]** Database strategy: **markdown/YAML first** (Phase 0 proved it works). Move to Postgres only when a concrete trigger hits; then time series extension for price history and pgvector for fuzzy matching — one DB, not three. *(Was: "Postgres first".)*
+10. **[DECIDED, revised 2026-12-13]** Architecture: ownership is split by field. Mealie owns what people touch: recipe text, ratings, "made it" history and the family UI. The custom layer owns the intelligence: canonical mapping, prices, flyers, scoring and computed plans. The custom layer is markdown/YAML in `data/` plus Claude skills; Postgres only when a concrete trigger hits (e.g. price-trend queries). Mealie is optional: without it, markdown owns everything. See [Mealie integration design](2026-12-13-mealie-integration-design.md). *(Was: "Mealie = system of record + UI; custom layer = intelligence/optimization only".)*
 11. **[DECIDED]** Approach order: **Phase 1 (Discovery)** → **Phase 2 (Optimization)**; the behavior-recommender model applies in Phase 2, not now
 12. **[DECIDED]** Ingredient overlap is a hard constraint, not a nice-to-have — every recipe must reuse 2–3 core ingredients
 13. **[DECIDED]** Target rotation size: 12–15 meals
